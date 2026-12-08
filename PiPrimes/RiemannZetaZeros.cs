@@ -99,7 +99,6 @@ public static class RiemannZetaZeros
     {
         var s = new BigComplex(0.25, t / 2.0);
         var logGamma = LogGamma(s);
-
         return (logGamma.imaginary.ToDouble() - 0.5 * t * Math.Log(Math.PI));
     }
 
@@ -170,7 +169,7 @@ public static class RiemannZetaZeros
         var t = z + coefficients.Length - 0.5;
 
         return
-            new BigComplex(new BigDecimal(0.5) * BigDecimal.Pi().Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
+            new BigComplex(new BigDecimal(0.5) * BigDecimal.Pi.Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
             + (z + 0.5) * t.Log(MathContext.Unlimited)
             - t
             + x.Log(MathContext.Unlimited);

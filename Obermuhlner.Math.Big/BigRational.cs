@@ -77,8 +77,8 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
     {
         if (_denominator.CompareTo(value._denominator) == 0)
             return Of(_numerator.Add(value._numerator), _denominator);
-        BigDecimal n = _numerator.Multiply(value._denominator).Add(value._numerator.Multiply(_denominator));
-        BigDecimal d = _denominator.Multiply(value._denominator);
+        var n = _numerator.Multiply(value._denominator).Add(value._numerator.Multiply(_denominator));
+        var d = _denominator.Multiply(value._denominator);
         return Of(n, d);
     }
 
@@ -246,7 +246,7 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
     }
 
     public static BigRational ValueOf(BigInteger numerator, BigInteger denominator)
-        => Of(new BigDecimal(numerator), new BigDecimal(denominator));
+        => Of(new (numerator), new (denominator));
 
     public static BigRational ValueOf(BigInteger value) => value.IsZero ? ZERO : value.IsOne ? ONE : ValueOf(value, BigInteger.One);
 
@@ -262,7 +262,7 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
     {
         if (value.CompareTo(BigDecimal.Zero) == 0) return ZERO;
         if (value.CompareTo(BigDecimal.One) == 0) return ONE;
-        int scale = value.Scale;
+        var scale = value.Scale;
         if (scale == 0)
             return new BigRational(value, BigDecimal.One);
         if (scale < 0)
@@ -363,15 +363,15 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
         var result = ZERO;
         for (int k = 0; k <= n; k++)
         {
-            var jSum = ZERO;
+            var sum = ZERO;
             var bin = ONE;
             for (int j = 0; j <= k; j++)
             {
-                var jPowN = ValueOf(j).Pow(n);
-                jSum = j % 2 == 0 ? jSum.Add(bin.Multiply(jPowN)) : jSum.Subtract(bin.Multiply(jPowN));
+                var pow = ValueOf(j).Pow(n);
+                sum = j % 2 == 0 ? sum.Add(bin.Multiply(pow)) : sum.Subtract(bin.Multiply(pow));
                 bin = bin.Multiply(ValueOf(k - j).Divide(ValueOf(j + 1)));
             }
-            result = result.Add(jSum.Divide(ValueOf(k + 1)));
+            result = result.Add(sum.Divide(ValueOf(k + 1)));
         }
         return result;
     }

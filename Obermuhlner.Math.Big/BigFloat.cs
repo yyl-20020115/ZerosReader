@@ -857,7 +857,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @author Wireless4024
 	 */
     public sealed class SpecialBigFloat(SpecialBigFloat.Type type)
-        : BigFloat(null, DUMMY_CONTEXT)
+        : BigFloat(BigDecimal.Zero, DUMMY_CONTEXT)
     {
         private static readonly BigFloatContext DUMMY_CONTEXT = BigFloat.CreateContext(MathContext.Decimal32);
 

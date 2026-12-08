@@ -1,6 +1,5 @@
 namespace Obermuhlner.Math.Big;
 
-
 /**
  * Represents a complex number consisting of a real and an imaginary {@link BigDecimal} part in the form {@code a + bi}.
  *
@@ -15,7 +14,7 @@ namespace Obermuhlner.Math.Big;
  *
  * <p>This class is immutable and therefore inherently thread safe.</p>
  */
-public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
+public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 {
 
     /**
@@ -55,7 +54,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Add(BigComplex value) => ValueOf(
+    public readonly BigComplex Add(BigComplex value) => ValueOf(
                 real.Add(value.real),
                 imaginary.Add(value.imaginary));
 
@@ -68,7 +67,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Add(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Add(BigComplex value, MathContext mathContext) => ValueOf(
                 real.Add(value.real, mathContext),
                 imaginary.Add(value.imaginary, mathContext));
 
@@ -81,7 +80,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Add(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Add(BigDecimal value, MathContext mathContext) => ValueOf(
                 real.Add(value, mathContext),
                 imaginary);
 
@@ -93,7 +92,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Add(BigDecimal value) => ValueOf(
+    public readonly BigComplex Add(BigDecimal value) => ValueOf(
                 real.Add(value),
                 imaginary);
 
@@ -105,7 +104,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Add(double value) => Add(BigDecimal.ValueOf(value));
+    public readonly BigComplex Add(double value) => Add(BigDecimal.ValueOf(value));
 
     /**
 	 * Calculates the subtraction of the given complex value from this complex number.
@@ -115,7 +114,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Subtract(BigComplex value) => ValueOf(
+    public readonly BigComplex Subtract(BigComplex value) => ValueOf(
                 real.Subtract(value.real),
                 imaginary.Subtract(value.imaginary));
 
@@ -128,7 +127,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Subtract(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Subtract(BigComplex value, MathContext mathContext) => ValueOf(
                 real.Subtract(value.real, mathContext),
                 imaginary.Subtract(value.imaginary, mathContext));
 
@@ -141,7 +140,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Subtract(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Subtract(BigDecimal value, MathContext mathContext) => ValueOf(
                 real.Subtract(value, mathContext),
                 imaginary);
 
@@ -153,7 +152,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Subtract(BigDecimal value) => ValueOf(
+    public readonly BigComplex Subtract(BigDecimal value) => ValueOf(
                 real.Subtract(value),
                 imaginary);
 
@@ -165,7 +164,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Subtract(double value) => Subtract(BigDecimal.ValueOf(value));
+    public readonly BigComplex Subtract(double value) => Subtract(BigDecimal.ValueOf(value));
 
     /**
 	 * Calculates the multiplication of the given complex value to this complex number.
@@ -175,7 +174,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Multiply(BigComplex value) => ValueOf(
+    public readonly BigComplex Multiply(BigComplex value) => ValueOf(
                 real.Multiply(value.real).Subtract(imaginary.Multiply(value.imaginary)),
                 real.Multiply(value.imaginary).Add(imaginary.Multiply(value.real)));
 
@@ -188,7 +187,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Multiply(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Multiply(BigComplex value, MathContext mathContext) => ValueOf(
                 real.Multiply(value.real, mathContext).Subtract(imaginary.Multiply(value.imaginary, mathContext), mathContext),
                 real.Multiply(value.imaginary, mathContext).Add(imaginary.Multiply(value.real, mathContext), mathContext));
 
@@ -201,7 +200,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Multiply(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Multiply(BigDecimal value, MathContext mathContext) => ValueOf(
                 real.Multiply(value, mathContext),
                 imaginary.Multiply(value, mathContext));
 
@@ -213,7 +212,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Multiply(BigDecimal value) => ValueOf(
+    public readonly BigComplex Multiply(BigDecimal value) => ValueOf(
                 real.Multiply(value),
                 imaginary.Multiply(value));
 
@@ -225,7 +224,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Multiply(double value) => Multiply(BigDecimal.ValueOf(value));
+    public readonly BigComplex Multiply(double value) => Multiply(BigDecimal.ValueOf(value));
 
     /**
 	 * Calculates this complex number divided by the given complex value using the specified {@link MathContext}.
@@ -236,7 +235,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Divide(BigComplex value, MathContext mathContext) => Multiply(value.Reciprocal(mathContext), mathContext);
+    public readonly BigComplex Divide(BigComplex value, MathContext mathContext) => Multiply(value.Reciprocal(mathContext), mathContext);
 
     /**
 	 * Calculates this complex number divided by the given real {@link BigDecimal} value using the specified {@link MathContext}.
@@ -247,7 +246,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Divide(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Divide(BigDecimal value, MathContext mathContext) => ValueOf(
                 real.Divide(value, mathContext),
                 imaginary.Divide(value, mathContext));
 
@@ -260,7 +259,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Divide(double value, MathContext mathContext) => Divide(BigDecimal.ValueOf(value), mathContext);
+    public readonly BigComplex Divide(double value, MathContext mathContext) => Divide(BigDecimal.ValueOf(value), mathContext);
 
     /**
 	 * Calculates the reciprocal of this complex number using the specified {@link MathContext}.
@@ -285,7 +284,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 *
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Conjugate() => ValueOf(real, imaginary.Negate());
+    public readonly BigComplex Conjugate() => ValueOf(real, imaginary.Negate());
 
     /**
 	 * Calculates the negation {@code -a - bi} of this complex number.
@@ -294,7 +293,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 *
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigComplex Negate() => ValueOf(real.Negate(), imaginary.Negate());
+    public readonly BigComplex Negate() => ValueOf(real.Negate(), imaginary.Negate());
 
     /**
 	 * Calculates the absolute value (also known as magnitude, length or radius) of this complex number.
@@ -307,8 +306,8 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return the calculated {@link BigComplex} result
 	 * @see #AbsSquare(MathContext)
 	 */
-    public BigDecimal Abs(MathContext mathContext) => BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
-	public BigDecimal Magnitude => Abs(MathContext.Unlimited);
+    public readonly BigDecimal Abs(MathContext mathContext) => BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
+	public readonly BigDecimal Magnitude => Abs(MathContext.Unlimited);
     /**
 	 * Calculates the angle in radians (also known as argument) of this complex number.
 	 *
@@ -317,7 +316,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public BigDecimal Angle(MathContext mathContext) => BigDecimalMath.Atan2(imaginary, real, mathContext);
+    public readonly BigDecimal Angle(MathContext mathContext) => BigDecimalMath.Atan2(imaginary, real, mathContext);
 
     /**
 	 * Calculates the square of the absolute value of this complex number.
@@ -330,28 +329,28 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return the calculated {@link BigComplex} result
 	 * @see #Abs(MathContext)
 	 */
-    public BigDecimal AbsSquare(MathContext mathContext) => real.Multiply(real, mathContext).Add(imaginary.Multiply(imaginary, mathContext), mathContext);
+    public readonly BigDecimal AbsSquare(MathContext mathContext) => real.Multiply(real, mathContext).Add(imaginary.Multiply(imaginary, mathContext), mathContext);
 
     /**
 	 * Returns whether this complex number only has a real part (the imaginary part is 0).
 	 *
 	 * @return {@code true} if this complex number only has a real part, {@code false} if the imaginary part is not 0
 	 */
-    public bool IsReal => imaginary.Sign == 0;
+    public readonly bool IsReal => imaginary.Sign == 0;
 
     /**
 	 * Returns the real part of this complex number as {@link BigComplex} number.
 	 *
 	 * @return the real part as as {@link BigComplex} number
 	 */
-    public BigComplex Real => ValueOf(real, BigDecimal.Zero);
+    public readonly BigComplex Real => ValueOf(real, BigDecimal.Zero);
 
     /**
 	 * Returns the imaginary part of this complex number as {@link BigComplex} number.
 	 *
 	 * @return the imaginary part as as {@link BigComplex} number
 	 */
-    public BigComplex Imaginary => ValueOf(BigDecimal.Zero, imaginary);
+    public readonly BigComplex Imaginary => ValueOf(BigDecimal.Zero, imaginary);
 
     /**
 	 * Returns this complex nuber rounded to the specified precision.
@@ -361,9 +360,9 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the rounded {@link BigComplex} result
 	 */
-    public BigComplex Round(MathContext mathContext) => ValueOf(real.Round(mathContext), imaginary.Round(mathContext));
+    public readonly BigComplex Round(MathContext mathContext) => ValueOf(real.Round(mathContext), imaginary.Round(mathContext));
 
-    public override int GetHashCode() => HashCode.Combine(real, imaginary);
+    public override readonly int GetHashCode() => HashCode.Combine(real, imaginary);
 
     /**
 	 * {@inheritDoc}
@@ -374,8 +373,8 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 *
 	 * @see #strictEquals(object)
 	 */
-    public override bool Equals(object? obj)
-        => this == obj || (obj != null && GetType() == obj.GetType() && obj is BigComplex other && real.CompareTo(other.real) == 0 && imaginary.CompareTo(other.imaginary) == 0);
+    public override readonly bool Equals(object? obj)
+        => (obj != null && GetType() == obj.GetType() && obj is BigComplex other && real.CompareTo(other.real) == 0 && imaginary.CompareTo(other.imaginary) == 0);
 
     /**
 	 * Returns whether the real and imaginary parts of this complex number are strictly equal.
@@ -388,10 +387,10 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return {@code true} if the specified object is strictly equal to this complex number
 	 * @see #equals(object)
 	 */
-    public bool StrictEquals(object obj)
-        => this == obj || (obj != null && GetType() == obj.GetType() && obj is BigComplex other && real.Equals(other.real) && imaginary.Equals(other.imaginary));
+    public readonly bool StrictEquals(object obj)
+        =>  (obj != null && GetType() == obj.GetType() && obj is BigComplex other && real.Equals(other.real) && imaginary.Equals(other.imaginary));
 
-    public override string ToString() => imaginary.Sign >= 0 ? "(" + real + " + " + imaginary + " i)" : "(" + real + " - " + imaginary.Negate() + " i)";
+    public override readonly string ToString() => imaginary.Sign >= 0 ? "(" + real + " + " + imaginary + " i)" : "(" + real + " - " + imaginary.Negate() + " i)";
 
     /**
 	 * Returns a complex number with the specified real {@link BigDecimal} part.
@@ -481,5 +480,9 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
     public static BigComplex operator *(BigComplex big, double other) => big.Multiply(new BigComplex(other));
     public static BigComplex operator /(BigComplex big, double other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
     public static BigComplex operator -(BigComplex big) => big.Negate();
+
+    public static bool operator ==(BigComplex left, BigComplex right) => left.Equals(right);
+
+    public static bool operator !=(BigComplex left, BigComplex right) => !(left == right);
 }
 

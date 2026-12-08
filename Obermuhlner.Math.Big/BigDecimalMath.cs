@@ -670,15 +670,15 @@ public static class BigDecimalMath
     public static BigDecimal Pi(this MathContext mathContext)
     {
         CheckMathContext(mathContext);
-        BigDecimal? result;
+        BigDecimal result;
         lock (PiCacheLock)
         {
-            if (_piCache != null && mathContext.Precision <= _piCache.Precision)
-                result = _piCache;
+            if (_piCache != null && mathContext.Precision <= _piCache.Value.Precision)
+                result = _piCache.Value;
             else
             {
                 _piCache = PiChudnovski(mathContext);
-                return _piCache;
+                return _piCache.Value;
             }
         }
         return Round(result, mathContext);
@@ -711,7 +711,7 @@ public static class BigDecimalMath
             var kPower3 = BigDecimal.ValueOf(k).Pow(3);
             var divisor = kPower3.Multiply(valueDivisor, mc);
             a = a.Multiply(dividend).Divide(divisor, mc);
-            BigDecimal b = valueK.Multiply(a, mc);
+            var b = valueK.Multiply(a, mc);
             sumA = sumA.Add(a);
             sumB = sumB.Add(b);
         }
@@ -727,15 +727,15 @@ public static class BigDecimalMath
     public static BigDecimal E(this MathContext mathContext)
     {
         CheckMathContext(mathContext);
-        BigDecimal? result;
+        BigDecimal result;
         lock (ECacheLock)
         {
-            if (_eCache != null && mathContext.Precision <= _eCache.Precision)
-                result = _eCache;
+            if (_eCache != null && mathContext.Precision <= _eCache.Value.Precision)
+                result = _eCache.Value;
             else
             {
                 _eCache = Exp(BigDecimal.One, mathContext);
-                return _eCache;
+                return _eCache.Value;
             }
         }
         return Round(result, mathContext);
@@ -743,15 +743,15 @@ public static class BigDecimalMath
 
     private static BigDecimal LogTen(MathContext mathContext)
     {
-        BigDecimal? result;
+        BigDecimal result;
         lock (Log10CacheLock)
         {
-            if (_log10Cache != null && mathContext.Precision <= _log10Cache.Precision)
-                result = _log10Cache;
+            if (_log10Cache != null && mathContext.Precision <= _log10Cache.Value.Precision)
+                result = _log10Cache.Value;
             else
             {
                 _log10Cache = LogUsingNewton(BigDecimal.Ten, mathContext);
-                return _log10Cache;
+                return _log10Cache.Value;
             }
         }
         return Round(result, mathContext);
@@ -759,15 +759,15 @@ public static class BigDecimalMath
 
     private static BigDecimal LogTwo(MathContext mathContext)
     {
-        BigDecimal? result;
+        BigDecimal result;
         lock (Log2CacheLock)
         {
-            if (_log2Cache != null && mathContext.Precision <= _log2Cache.Precision)
-                result = _log2Cache;
+            if (_log2Cache != null && mathContext.Precision <= _log2Cache.Value.Precision)
+                result = _log2Cache.Value;
             else
             {
                 _log2Cache = LogUsingNewton(Two, mathContext);
-                return _log2Cache;
+                return _log2Cache.Value;
             }
         }
         return Round(result, mathContext);
@@ -775,14 +775,14 @@ public static class BigDecimalMath
 
     private static BigDecimal LogThree(MathContext mathContext)
     {
-        BigDecimal? result;
+        BigDecimal result;
         lock (Log3CacheLock)
         {
-            if (_log3Cache != null && mathContext.Precision <= _log3Cache.Precision)
-                result = _log3Cache;
+            if (_log3Cache != null && mathContext.Precision <= _log3Cache.Value.Precision)
+                result = _log3Cache.Value;
             else
             {
-                return _log3Cache = LogUsingNewton(Three, mathContext);
+                return (_log3Cache = LogUsingNewton(Three, mathContext)).Value;
             }
         }
         return Round(result, mathContext);
