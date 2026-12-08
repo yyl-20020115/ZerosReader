@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "PiPrimes": {
+      "commandName": "Project",
+      "workingDirectory": "E:\\Working\\PiPrimes"
+    }
+  }
+}

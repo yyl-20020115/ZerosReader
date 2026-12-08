@@ -1,0 +1,375 @@
+using System.Numerics;
+
+namespace Obermuhlner.Math.Big;
+
+/// <summary>
+/// A rational number represented as a quotient of two values.
+/// Basic calculations with rational numbers (+ - * /) have no loss of precision.
+/// </summary>
+public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
+{
+    public static readonly BigRational ZERO = new(0);
+    public static readonly BigRational ONE = new(1);
+    public static readonly BigRational TWO = new(2);
+    public static readonly BigRational TEN = new(10);
+
+    private readonly BigDecimal _numerator;
+    private readonly BigDecimal _denominator;
+
+    public BigRational(int value) 
+        : this(BigDecimal.ValueOf(value), BigDecimal.One)
+    {
+    }
+
+    public BigRational(BigDecimal num, BigDecimal denom)
+    {
+        var n = num;
+        var d = denom;
+        if (d.Sign == 0)
+            throw new ArithmeticException("Divide by zero");
+        if (d.Sign < 0)
+        {
+            n = n.Negate();
+            d = d.Negate();
+        }
+        _numerator = n;
+        _denominator = d;
+    }
+
+    public BigInteger NumeratorBigInteger => _numerator.ToBigInteger();
+
+    public BigDecimal Numerator => _numerator;
+
+    public BigInteger DenominatorBigInteger => _denominator.ToBigInteger();
+
+    public BigDecimal Denominator => _denominator;
+
+    public BigRational Reduce()
+    {
+        var n = _numerator.ToBigInteger();
+        var d = _denominator.ToBigInteger();
+        var gcd = BigInteger.GreatestCommonDivisor(n, d);
+        n /= gcd;
+        d /= gcd;
+        return ValueOf(n, d);
+    }
+
+    public BigRational IntegerPart => Of(_numerator.Subtract(_numerator.Remainder(_denominator)), _denominator);
+
+    public BigRational FractionPart => Of(_numerator.Remainder(_denominator), _denominator);
+
+    public BigRational Negate() => IsZero ? this : Of(_numerator.Negate(), _denominator);
+
+    public BigRational Reciprocal() => Of(_denominator, _numerator);
+
+    public BigRational Abs() => IsPositive ? this : Negate();
+
+    public int Sign => _numerator.Sign;
+
+    public BigRational Increment() => Of(_numerator.Add(_denominator), _denominator);
+
+    public BigRational Decrement() => Of(_numerator.Subtract(_denominator), _denominator);
+
+    public BigRational Add(BigRational value)
+    {
+        if (_denominator.CompareTo(value._denominator) == 0)
+            return Of(_numerator.Add(value._numerator), _denominator);
+        BigDecimal n = _numerator.Multiply(value._denominator).Add(value._numerator.Multiply(_denominator));
+        BigDecimal d = _denominator.Multiply(value._denominator);
+        return Of(n, d);
+    }
+
+    private BigRational Add(BigDecimal value) => Of(_numerator.Add(value.Multiply(_denominator)), _denominator);
+
+    public BigRational Add(BigInteger value) => value.IsZero ? this : Add(new BigDecimal(value));
+
+    public BigRational Add(int value) => value == 0 ? this : Add(new BigInteger(value));
+
+    public BigRational Subtract(BigRational value)
+    {
+        if (_denominator.CompareTo(value._denominator) == 0)
+            return Of(_numerator.Subtract(value._numerator), _denominator);
+        var n = _numerator.Multiply(value._denominator).Subtract(value._numerator.Multiply(_denominator));
+        var d = _denominator.Multiply(value._denominator);
+        return Of(n, d);
+    }
+
+    private BigRational Subtract(BigDecimal value) => Of(_numerator.Subtract(value.Multiply(_denominator)), _denominator);
+
+    public BigRational Subtract(BigInteger value) => value.IsZero ? this : Subtract(new BigDecimal(value));
+
+    public BigRational Subtract(int value) => value == 0 ? this : Subtract(new BigInteger(value));
+
+    public BigRational Multiply(BigRational value)
+    {
+        if (IsZero || value.IsZero) return ZERO;
+        if (Equals(ONE)) return value;
+        if (value.Equals(ONE)) return this;
+        var n = _numerator.Multiply(value._numerator);
+        var d = _denominator.Multiply(value._denominator);
+        return Of(n, d);
+    }
+
+    private BigRational Multiply(BigDecimal value) => Of(_numerator.Multiply(value), _denominator);
+
+    public BigRational Multiply(BigInteger value) => IsZero || value.IsZero ? ZERO : Equals(ONE) ? ValueOf(value) : value.IsOne ? this : Multiply(new BigDecimal(value));
+
+    public BigRational Multiply(int value) => Multiply(new BigInteger(value));
+
+    public BigRational Divide(BigRational value)
+    {
+        if (Equals(ONE)) return this;
+        if (value.IsZero) throw new ArithmeticException("Divide by zero");
+        var n = _numerator.Multiply(value._denominator);
+        var d = _denominator.Multiply(value._numerator);
+        return Of(n, d);
+    }
+
+    private BigRational Divide(BigDecimal value) => Of(_numerator, _denominator.Multiply(value));
+
+    public BigRational Divide(BigInteger value) => value.IsOne ? this : Divide(new BigDecimal(value));
+
+    public BigRational Divide(int value) => Divide(new BigInteger(value));
+
+    public bool IsZero => _numerator.Sign == 0;
+
+    private bool IsPositive => _numerator.Sign > 0;
+
+    public bool IsInteger => IsIntegerInternal || Reduce().IsIntegerInternal;
+
+    private bool IsIntegerInternal => _denominator.CompareTo(BigDecimal.One) == 0;
+
+    public BigRational Pow(int exponent)
+    {
+        if (exponent == 0) return ONE;
+        if (exponent == 1) return this;
+        BigInteger n, d;
+        if (exponent > 0)
+        {
+            n = BigInteger.Pow(_numerator.ToBigInteger(), exponent);
+            d = BigInteger.Pow(_denominator.ToBigInteger(), exponent);
+        }
+        else
+        {
+            n = BigInteger.Pow(_denominator.ToBigInteger(), -exponent);
+            d = BigInteger.Pow(_numerator.ToBigInteger(), -exponent);
+        }
+        return ValueOf(n, d);
+    }
+
+    private BigRational Min(BigRational value) => CompareTo(value) <= 0 ? this : value;
+
+    private BigRational Max(BigRational value) => CompareTo(value) >= 0 ? this : value;
+
+    public BigRational WithPrecision(int precision) => ValueOf(ToBigDecimal(new MathContext(precision)));
+
+    public BigRational WithScale(int scale) => ValueOf(ToBigDecimal().SetScale(scale, RoundingMode.HalfUp));
+
+    private static int CountDigits(BigInteger number)
+    {
+        var factor = System.Math.Log(2) / System.Math.Log(10);
+        var digitCount = (int)(factor * number.GetBitLength() + 1);
+        return BigInteger.Pow(10, digitCount - 1) > number ? digitCount - 1 : digitCount;
+    }
+
+    private int Precision => CountDigits(_numerator.ToBigInteger()) + CountDigits(_denominator.ToBigInteger());
+
+    public double ToDouble() => ToBigDecimal().ToDouble();
+
+    public float ToSingle() => ToBigDecimal().ToSingle();
+
+    public BigDecimal ToBigDecimal() => ToBigDecimal(new MathContext(System.Math.Max(Precision, MathContext.Decimal128.Precision)));
+
+    public BigDecimal ToBigDecimal(MathContext mc) => _numerator.Divide(_denominator, mc);
+
+    public int CompareTo(BigRational? other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+        return ReferenceEquals(this, other) ? 0 : _numerator.Multiply(other._denominator).CompareTo(_denominator.Multiply(other._numerator));
+    }
+
+    public override int GetHashCode() => IsZero ? 0 : HashCode.Combine(_numerator, _denominator);
+
+    public bool Equals(BigRational? other) => other is not null && (ReferenceEquals(this, other) || _numerator.CompareTo(other._numerator) == 0 && _denominator.CompareTo(other._denominator) == 0);
+
+    public override bool Equals(object? obj) => Equals(obj as BigRational);
+
+    public override string ToString() => IsZero ? "0" : IsIntegerInternal ? _numerator.ToString() : ToBigDecimal().ToString();
+
+    public string ToPlainString() => IsZero ? "0" : IsIntegerInternal ? _numerator.ToPlainString() : ToBigDecimal().ToPlainString();
+
+    public string ToRationalString() => IsZero ? "0" : IsIntegerInternal ? _numerator.ToString() : _numerator + "/" + _denominator;
+
+    public string ToIntegerRationalString()
+    {
+        var fractionNumerator = _numerator.Remainder(_denominator);
+        var integerNumerator = _numerator.Subtract(fractionNumerator);
+        var integerPart = integerNumerator.Divide(_denominator);
+
+        var result = new System.Text.StringBuilder();
+        if (integerPart.Sign != 0)
+            result.Append(integerPart);
+        if (fractionNumerator.Sign != 0)
+        {
+            if (result.Length > 0)
+            {
+                result.Append(' ');
+                result.Append(fractionNumerator.Abs());
+            }
+            else
+            {
+                result.Append(fractionNumerator);
+            }
+            result.Append('/');
+            result.Append(_denominator);
+        }
+        if (result.Length == 0)
+            result.Append('0');
+        return result.ToString();
+    }
+
+    public static BigRational ValueOf(int value) => value == 0 ? ZERO : value == 1 ? ONE : new BigRational(value);
+
+    public static BigRational ValueOf(int numerator, int denominator)
+        => Of(BigDecimal.ValueOf(numerator), BigDecimal.ValueOf(denominator));
+
+    public static BigRational ValueOf(int integer, int fractionNumerator, int fractionDenominator)
+    {
+        if (fractionNumerator < 0 || fractionDenominator < 0)
+            throw new ArithmeticException("Negative value");
+        var integerPart = ValueOf(integer);
+        var fractionPart = ValueOf(fractionNumerator, fractionDenominator);
+        return integerPart.IsPositive ? integerPart.Add(fractionPart) : integerPart.Subtract(fractionPart);
+    }
+
+    public static BigRational ValueOf(BigInteger numerator, BigInteger denominator)
+        => Of(new BigDecimal(numerator), new BigDecimal(denominator));
+
+    public static BigRational ValueOf(BigInteger value) => value.IsZero ? ZERO : value.IsOne ? ONE : ValueOf(value, BigInteger.One);
+
+    public static BigRational ValueOf(double value) => value == 0.0
+            ? ZERO
+            : value == 1.0
+            ? ONE
+            : double.IsInfinity(value) || double.IsNaN(value)
+            ? throw new FormatException(value.ToString())
+            : ValueOf(new BigDecimal(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+
+    public static BigRational ValueOf(BigDecimal value)
+    {
+        if (value.CompareTo(BigDecimal.Zero) == 0) return ZERO;
+        if (value.CompareTo(BigDecimal.One) == 0) return ONE;
+        int scale = value.Scale;
+        if (scale == 0)
+            return new BigRational(value, BigDecimal.One);
+        if (scale < 0)
+        {
+            var n = new BigDecimal(value.UnscaledValue).Multiply(BigDecimal.One.MovePointLeft(value.Scale));
+            return new BigRational(n, BigDecimal.One);
+        }
+        var numerator = new BigDecimal(value.UnscaledValue);
+        var denominator = BigDecimal.One.MovePointRight(value.Scale);
+        return new BigRational(numerator, denominator);
+    }
+
+    public static BigRational ValueOf(string value)
+    {
+        var parts = value.Split('/');
+        var result = ValueOfSimple(parts[0]);
+        for (int i = 1; i < parts.Length; i++)
+            result = result.Divide(ValueOfSimple(parts[i]));
+        return result;
+    }
+
+    private static BigRational ValueOfSimple(string value) => ValueOf(new BigDecimal(value));
+
+    public static BigRational ValueOf(bool positive, string integerPart, string fractionPart, string fractionRepeatPart, string exponentPart)
+    {
+        var result = ZERO;
+        if (!string.IsNullOrEmpty(fractionRepeatPart))
+        {
+            var lotsOfNines = BigInteger.Pow(10, fractionRepeatPart.Length) - BigInteger.One;
+            result = ValueOf(BigInteger.Parse(fractionRepeatPart), lotsOfNines);
+        }
+        if (!string.IsNullOrEmpty(fractionPart))
+        {
+            result = result.Add(ValueOf(BigInteger.Parse(fractionPart)));
+            result = result.Divide(BigInteger.Pow(10, fractionPart.Length));
+        }
+        if (!string.IsNullOrEmpty(integerPart))
+            result = result.Add(BigInteger.Parse(integerPart));
+        if (!string.IsNullOrEmpty(exponentPart))
+        {
+            int exponent = int.Parse(exponentPart);
+            var powerOfTen = BigInteger.Pow(10, System.Math.Abs(exponent));
+            result = exponent >= 0 ? result.Multiply(powerOfTen) : result.Divide(powerOfTen);
+        }
+        if (!positive)
+            result = result.Negate();
+        return result;
+    }
+
+    public static BigRational ValueOf(BigDecimal numerator, BigDecimal denominator)
+        => ValueOf(numerator).Divide(ValueOf(denominator));
+
+    private static BigRational Of(BigDecimal numerator, BigDecimal denominator) => numerator.Sign == 0 && denominator.Sign != 0
+            ? ZERO
+            : numerator.CompareTo(BigDecimal.One) == 0 && denominator.CompareTo(BigDecimal.One) == 0
+            ? ONE
+            : new BigRational(numerator, denominator);
+
+    public static BigRational Min(params BigRational[] values)
+    {
+        if (values.Length == 0) return ZERO;
+        var result = values[0];
+        for (int i = 1; i < values.Length; i++) result = result.Min(values[i]);
+        return result;
+    }
+
+    public static BigRational Max(params BigRational[] values)
+    {
+        if (values.Length == 0) return ZERO;
+        var result = values[0];
+        for (int i = 1; i < values.Length; i++) result = result.Max(values[i]);
+        return result;
+    }
+
+    private static readonly List<BigRational> BernoulliCache = [];
+
+    public static BigRational Bernoulli(int n)
+    {
+        if (n < 0)
+            throw new ArithmeticException("Illegal bernoulli(n) for n < 0: n = " + n);
+        if (n == 1) return ValueOf(-1, 2);
+        if (n % 2 == 1) return ZERO;
+
+        lock (BernoulliCache)
+        {
+            var index = n / 2;
+            if (BernoulliCache.Count <= index)
+            {
+                for (int i = BernoulliCache.Count; i <= index; i++)
+                    BernoulliCache.Add(CalculateBernoulli(i * 2));
+            }
+            return BernoulliCache[index];
+        }
+    }
+
+    private static BigRational CalculateBernoulli(int n)
+    {
+        var result = ZERO;
+        for (int k = 0; k <= n; k++)
+        {
+            var jSum = ZERO;
+            var bin = ONE;
+            for (int j = 0; j <= k; j++)
+            {
+                var jPowN = ValueOf(j).Pow(n);
+                jSum = j % 2 == 0 ? jSum.Add(bin.Multiply(jPowN)) : jSum.Subtract(bin.Multiply(jPowN));
+                bin = bin.Multiply(ValueOf(k - j).Divide(ValueOf(j + 1)));
+            }
+            result = result.Add(jSum.Divide(ValueOf(k + 1)));
+        }
+        return result;
+    }
+}

@@ -1,0 +1,354 @@
+﻿namespace PiPrimes;
+
+public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary) : IEquatable<BigComplex>
+{
+    public BigDecimal Real { get; } = real;
+    public BigDecimal Imaginary { get; } = imaginary;
+    public BigDecimal Magnitude 
+        => this.GetMagnitude(Math.Max(this.Real.Scale,this.Imaginary.Scale));
+    public static readonly BigComplex Zero =
+        new(BigDecimal.Zero, BigDecimal.Zero);
+
+    public static readonly BigComplex One =
+        new(BigDecimal.One, BigDecimal.Zero);
+
+    public static readonly BigComplex I =
+        new(BigDecimal.Zero, BigDecimal.One);
+
+    public readonly bool IsZero =>
+        Real.IsZero && Imaginary.IsZero;
+
+    public readonly bool IsReal =>
+        Imaginary.IsZero;
+
+    public readonly bool IsImaginary =>
+        Real.IsZero;
+
+    public BigComplex(double real)
+    : this((BigDecimal)real, BigDecimal.Zero)
+    {
+    }
+    public BigComplex(BigDecimal real)
+        : this(real, BigDecimal.Zero)
+    {
+    }
+
+    public static implicit operator BigComplex(BigDecimal value) =>
+        new(value);
+
+    public static implicit operator BigComplex(double value) =>
+        new(new BigDecimal(value));
+
+    public readonly BigComplex Negate() =>
+        new(Real.Negate(), Imaginary.Negate());
+
+    public readonly BigComplex Conjugate() =>
+        new(Real, Imaginary.Negate());
+
+    public readonly BigDecimal GetMagnitude(int resultScale, MidpointRounding rounding =
+        MidpointRounding.ToEven)
+    {
+        var realSquared = Real.Multiply(Real);
+        var imaginarySquared = Imaginary.Multiply(Imaginary);
+
+        return realSquared
+            .Add(imaginarySquared)
+            .Sqrt(resultScale, rounding);
+    }
+
+    public readonly BigDecimal Phase(int resultScale, MidpointRounding rounding =
+        MidpointRounding.ToEven) => Imaginary.Atan2(Real, resultScale, rounding);
+
+    public readonly BigComplex Add(BigComplex other) => new(Real.Add(other.Real),
+            Imaginary.Add(other.Imaginary));
+
+    public readonly BigComplex Subtract(BigComplex other) => new(Real.Subtract(other.Real),
+            Imaginary.Subtract(other.Imaginary));
+
+    public readonly BigComplex Multiply(BigComplex other)
+    {
+        var real = Real.Multiply(other.Real)
+            .Subtract(Imaginary.Multiply(other.Imaginary));
+
+        var imaginary = Real.Multiply(other.Imaginary)
+            .Add(Imaginary.Multiply(other.Real));
+
+        return new(real, imaginary);
+    }
+
+    public readonly BigComplex Divide(
+        BigComplex divisor,
+        int resultScale,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        if (divisor.IsZero)
+            throw new DivideByZeroException();
+
+        var denominator = divisor.Real.Multiply(divisor.Real)
+            .Add(divisor.Imaginary.Multiply(divisor.Imaginary));
+
+        var realNumerator = Real.Multiply(divisor.Real)
+            .Add(Imaginary.Multiply(divisor.Imaginary));
+
+        var imaginaryNumerator = Imaginary.Multiply(divisor.Real)
+            .Subtract(Real.Multiply(divisor.Imaginary));
+
+        return new(
+            realNumerator.Divide(denominator, resultScale, rounding),
+            imaginaryNumerator.Divide(denominator, resultScale, rounding));
+    }
+    public readonly BigComplex Pow(
+        BigComplex exponent, int resultScale = 0,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        //TODO:
+        return this;
+    }
+    public readonly BigComplex Pow(
+        int exponent,
+        int resultScale = 0,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        if (exponent == 0)
+            return One;
+
+        var reciprocal = exponent < 0;
+        var power = reciprocal
+            ? -(long)exponent
+            : exponent;
+
+        var factor = this;
+        var result = One;
+
+        while (power > 0)
+        {
+            if ((power & 1) != 0)
+                result = result.Multiply(factor);
+
+            power >>= 1;
+
+            if (power > 0)
+                factor = factor.Multiply(factor);
+        }
+
+        return !reciprocal ? result : One.Divide(result, resultScale, rounding);
+    }
+
+    public readonly BigComplex Exp(
+        int resultScale = 0,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        var magnitude = Real.Exp(resultScale + 12, rounding);
+        var cos = Imaginary.Cos(resultScale + 12, rounding);
+        var sin = Imaginary.Sin(resultScale + 12, rounding);
+
+        return new(
+            magnitude.Multiply(cos).Divide(
+                BigDecimal.One, resultScale, rounding),
+            magnitude.Multiply(sin).Divide(
+                BigDecimal.One, resultScale, rounding));
+    }
+
+    public readonly BigComplex Log(
+        int resultScale = 0,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        if (IsZero)
+            throw new ArgumentOutOfRangeException(
+                nameof(resultScale),
+                "Log is undefined for 0.");
+
+        var magnitude = GetMagnitude(resultScale + 12, rounding);
+        var phase = Phase(resultScale + 12, rounding);
+
+        return new(
+            magnitude.Log(resultScale, rounding),
+            phase);
+    }
+
+    public readonly BigComplex Sqrt(
+        int resultScale,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        if (IsZero)
+            return Zero;
+
+        if (Imaginary.IsZero)
+        {
+            if (!Real.IsNegative)
+                return new(Real.Sqrt(resultScale, rounding), BigDecimal.Zero);
+
+            var imaginary = Real.Abs()
+                .Sqrt(resultScale, rounding);
+
+            return new(BigDecimal.Zero, imaginary);
+        }
+
+        var magnitude = GetMagnitude(resultScale + 12, rounding);
+        var phase = Phase(resultScale + 12, rounding);
+
+        var squareRootMagnitude = magnitude.Sqrt(resultScale + 12, rounding);
+        var halfPhase = phase.Divide(2, resultScale + 12, rounding);
+
+        return new(
+            squareRootMagnitude.Multiply(
+                halfPhase.Cos(resultScale + 12, rounding)),
+            squareRootMagnitude.Multiply(
+                halfPhase.Sin(resultScale + 12, rounding)));
+    }
+
+    public readonly BigComplex Sin(
+        int resultScale = 0,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        var sinh = Imaginary.Sinh(resultScale + 12, rounding);
+        var cosh = Imaginary.Cosh(resultScale + 12, rounding);
+
+        return new BigComplex(
+            Real.Sin(resultScale + 12, rounding)
+                .Multiply(cosh),
+            Real.Cos(resultScale + 12, rounding)
+                .Multiply(sinh))
+            .Round(resultScale, rounding);
+    }
+
+    public readonly BigComplex Cos(
+        int resultScale,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        var sinh = Imaginary.Sinh(resultScale + 12, rounding);
+        var cosh = Imaginary.Cosh(resultScale + 12, rounding);
+
+        return new BigComplex(
+            Real.Cos(resultScale + 12, rounding)
+                .Multiply(cosh),
+            Real.Sin(resultScale + 12, rounding)
+                .Multiply(sinh)
+                .Negate())
+            .Round(resultScale, rounding);
+    }
+
+    public readonly BigComplex Tan(
+        int resultScale,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        return Sin(resultScale + 12, rounding)
+            .Divide(Cos(resultScale + 12, rounding),
+                resultScale,
+                rounding);
+    }
+
+    public readonly BigComplex Round(
+        int resultScale,
+        MidpointRounding rounding = MidpointRounding.ToEven)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(resultScale);
+
+        return new(
+            Real.Divide(BigDecimal.One, resultScale, rounding),
+            Imaginary.Divide(BigDecimal.One, resultScale, rounding));
+    }
+
+    public readonly bool Equals(BigComplex other) =>
+        Real.Equals(other.Real) &&
+        Imaginary.Equals(other.Imaginary);
+
+    public readonly override bool Equals(object? obj) =>
+        obj is BigComplex other && Equals(other);
+
+    public readonly override int GetHashCode() =>
+        HashCode.Combine(Real, Imaginary);
+
+    public readonly override string ToString()
+    {
+        if (Imaginary.IsZero)
+            return Real.ToString();
+
+        if (Real.IsZero)
+        {
+            if (Imaginary.IsOne)
+                return "i";
+
+            return $"{Imaginary}i";
+        }
+
+        return Imaginary.IsNegative
+            ? $"{Real}{Imaginary}i"
+            : $"{Real}+{Imaginary}i";
+    }
+
+    public static BigComplex operator +(BigComplex left, BigComplex right) =>
+        left.Add(right);
+
+    public static BigComplex operator -(BigComplex left, BigComplex right) =>
+        left.Subtract(right);
+
+    public static BigComplex operator *(BigComplex left, BigComplex right) =>
+        left.Multiply(right);
+
+    public static BigComplex operator /(BigComplex left, BigComplex right) =>
+        left.Divide(right, Math.Max(left.Real.Scale, right.Real.Scale));
+
+    public static bool operator ==(BigComplex left, BigComplex right) =>
+        left.Equals(right);
+
+    public static bool operator !=(BigComplex left, BigComplex right) =>
+        !left.Equals(right);
+
+    public static BigComplex Parse(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            throw new FormatException("Invalid complex value.");
+
+        text = text.Trim();
+
+        if (text.Equals("i", StringComparison.OrdinalIgnoreCase))
+            return I;
+
+        if (text.Equals("-i", StringComparison.OrdinalIgnoreCase))
+            return I.Negate();
+
+        var separatorIndex = text.LastIndexOfAny(['+', '-']);
+
+        if (separatorIndex <= 0)
+        {
+            if (text.EndsWith('i'))
+                return new(
+                    BigDecimal.Zero,
+                    BigDecimal.Parse(text[..^1]));
+
+            return new(BigDecimal.Parse(text));
+        }
+
+        var realText = text[..separatorIndex];
+        var imaginaryText = text[separatorIndex..];
+
+        if (!imaginaryText.EndsWith('i'))
+        {
+            return new(BigDecimal.Parse(text), BigDecimal.Zero);
+        }
+
+        imaginaryText = imaginaryText[..^1];
+
+        return new(
+            BigDecimal.Parse(realText),
+            BigDecimal.Parse(imaginaryText));
+    }
+
+    public static BigComplex Parse(string text, IFormatProvider? provider) => Parse(text);
+    public static BigComplex operator -(BigComplex b) => b.Negate();
+}

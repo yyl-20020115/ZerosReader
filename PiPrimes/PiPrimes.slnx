@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../Obermuhlner.Math.Big/Obermuhlner.Math.Big.csproj" />
+  <Project Path="PiPrimes.csproj" />
+</Solution>
