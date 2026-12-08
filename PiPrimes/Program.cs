@@ -92,7 +92,7 @@ internal partial class Program
             upper += (lower *= ((n << 1) + 1));
         }
         upper *= 2;
-        lower = lower.Divide(upper, scale);
+        lower = lower.Divide(upper);
         return double.TryParse(lower.ToString(), out var v) ? v : double.NaN;
     }
     static double GetPi(long n, int scale = 256)
@@ -107,7 +107,7 @@ internal partial class Program
         }
         upper *= 2;
 
-        upper = upper.Divide(lower, scale);
+        upper = upper.Divide(lower);
 
         return double.TryParse(upper.ToString(), out var v) ? v : Math.PI;
     }

@@ -135,7 +135,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see Double#NEGATIVE_INFINITY
 	 */
     public static readonly BigFloat NEGATIVE_INFINITY = new SpecialBigFloat(SpecialBigFloat.Type.NEGATIVE_INFINITY);
-
+	public static readonly BigFloat ZERO = new (BigDecimal.Zero, new BigFloatContext(MathContext.Unlimited));
     private readonly BigDecimal value = value;
     private readonly BigFloatContext _context = context;
 
@@ -1517,5 +1517,30 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static bool IsBetween(BigFloat min, BigFloat max, BigFloat value) => ((IComparable<BigFloat>)value).CompareTo(min) >= 0 && ((IComparable<BigFloat>)value).CompareTo(max) <= 0;
 
     private static BigFloatContext Max(BigFloatContext left, BigFloatContext right) => left.mathContext.Precision > right.mathContext.Precision ? left : right;
+    
+	public static BigFloat operator +(BigFloat big, BigFloat other) => big.Add(other);
+    public static BigFloat operator -(BigFloat big, BigFloat other) => big.Subtract(other);
+    public static BigFloat operator *(BigFloat big, BigFloat other) => big.Multiply(other);
+    public static BigFloat operator /(BigFloat big, BigFloat other) => big.Divide(other);
+
+    public static BigFloat operator +(BigFloat big, int other) => big.Add(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator -(BigFloat big, int other) => big.Subtract(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator *(BigFloat big, int other) => big.Multiply(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator /(BigFloat big, int other) => big.Divide(new BigFloat(new BigDecimal(other), big._context));
+
+    public static BigFloat operator +(BigFloat big, long other) => big.Add(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator -(BigFloat big, long other) => big.Subtract(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator *(BigFloat big, long other) => big.Multiply(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator /(BigFloat big, long other) => big.Divide(new BigFloat(new BigDecimal(other), big._context));
+
+    public static BigFloat operator +(BigFloat big, float other) => big.Add(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator -(BigFloat big, float other) => big.Subtract(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator *(BigFloat big, float other) => big.Multiply(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator /(BigFloat big, float other) => big.Divide(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator +(BigFloat big, double other) => big.Add(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator -(BigFloat big, double other) => big.Subtract(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator *(BigFloat big, double other) => big.Multiply(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator /(BigFloat big, double other) => big.Divide(new BigFloat(new BigDecimal(other), big._context));
+    public static BigFloat operator -(BigFloat big) => ZERO - big;
 }
 

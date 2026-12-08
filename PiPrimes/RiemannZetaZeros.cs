@@ -91,7 +91,7 @@ public static class RiemannZetaZeros
         var theta = Theta(t);
         var zeta = ZetaCriticalLine(t);
 
-        return ((new BigComplex(0, theta)).Exp() * zeta).Real;
+        return ((new BigComplex(0, theta)).Exp(MathContext.Unlimited) * zeta).real.ToDouble();
     }
 
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
@@ -100,7 +100,7 @@ public static class RiemannZetaZeros
         var s = new BigComplex(0.25, t / 2.0);
         var logGamma = LogGamma(s);
 
-        return (logGamma.Imaginary - 0.5 * t * Math.Log(Math.PI));
+        return (logGamma.imaginary.ToDouble() - 0.5 * t * Math.Log(Math.PI));
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
@@ -122,16 +122,16 @@ public static class RiemannZetaZeros
         {
             var sign = (n & 1) == 1 ? 1.0 : -1.0;
 
-            var npow = ((BigComplex)n).Pow(-s);
+            var npow = (new BigComplex(n)).Pow(-s, MathContext.Unlimited);
 
-            eta += sign * npow;
+            eta += new BigComplex(sign) * npow;
         }
 
         var denominator =
-            1.0 - ((BigComplex)2.0).Pow(1.0 - s);
+            new BigComplex(1.0) - (new BigComplex(2.0)).Pow(new BigComplex(1.0) - s, MathContext.Unlimited);
 
-        return (double)denominator.Magnitude < 1e-14 
-            ? BigComplex.ZERO 
+        return denominator.Magnitude.ToDouble() < 1e-14
+            ? BigComplex.ZERO
             : eta / denominator
             ;
     }
@@ -152,11 +152,11 @@ public static class RiemannZetaZeros
             1.5056327351493116e-7
         ];
 
-        if (z.Real < 0.5)
+        if (z.real.ToDouble() < 0.5)
         {
             var reflected = Pi
-                - (Pi * z).Sin().Log()
-                - LogGamma(1.0 - z);
+                - (Pi * z).Sin(MathContext.Unlimited).Log(MathContext.Unlimited)
+                - LogGamma(new BigComplex(1.0) - z);
 
             return reflected;
         }
@@ -165,14 +165,15 @@ public static class RiemannZetaZeros
         var x = new BigComplex(0.99999999999980993);
 
         for (int i = 0; i < coefficients.Length; i++)
-            x += coefficients[i] / (z + i + 1);
+            x += new BigComplex(coefficients[i]) / (z + i + 1);
 
         var t = z + coefficients.Length - 0.5;
 
         return
-            0.5 * (BigDecimal.Pi.Multiply(BigDecimal.ValueOf(2.0)).Log()
-            + (z + 0.5) * t.Log()
+            new BigComplex(new BigDecimal(0.5) * BigDecimal.Pi().Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
+            + (z + 0.5) * t.Log(MathContext.Unlimited)
             - t
-            + x.Log();
+            + x.Log(MathContext.Unlimited);
+
     }
 }

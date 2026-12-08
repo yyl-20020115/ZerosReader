@@ -308,7 +308,7 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @see #AbsSquare(MathContext)
 	 */
     public BigDecimal Abs(MathContext mathContext) => BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
-
+	public BigDecimal Magnitude => Abs(MathContext.Unlimited);
     /**
 	 * Calculates the angle in radians (also known as argument) of this complex number.
 	 *
@@ -456,5 +456,30 @@ public sealed class BigComplex(BigDecimal real, BigDecimal imaginary)
                 radius.Multiply(BigDecimalMath.Sin(angle, mathContext), mathContext));
 
     public static BigComplex ValueOfPolar(double radius, double angle, MathContext mathContext) => ValueOfPolar(BigDecimal.ValueOf(radius), BigDecimal.ValueOf(angle), mathContext);
+
+    public static BigComplex operator +(BigComplex big, BigComplex other) => big.Add(other);
+    public static BigComplex operator -(BigComplex big, BigComplex other) => big.Subtract(other);
+    public static BigComplex operator *(BigComplex big, BigComplex other) => big.Multiply(other);
+    public static BigComplex operator /(BigComplex big, BigComplex other) => big.Divide(other, MathContext.Unlimited);
+
+    public static BigComplex operator +(BigComplex big, int other) => big.Add(new BigComplex(other));
+    public static BigComplex operator -(BigComplex big, int other) => big.Subtract(new BigComplex(other));
+    public static BigComplex operator *(BigComplex big, int other) => big.Multiply(new BigComplex(other));
+    public static BigComplex operator /(BigComplex big, int other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+
+    public static BigComplex operator +(BigComplex big, long other) => big.Add(new BigComplex(other));
+    public static BigComplex operator -(BigComplex big, long other) => big.Subtract(new BigComplex(other));
+    public static BigComplex operator *(BigComplex big, long other) => big.Multiply(new BigComplex(other));
+    public static BigComplex operator /(BigComplex big, long other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+
+    public static BigComplex operator +(BigComplex big, float other) => big.Add(new BigComplex(other));
+    public static BigComplex operator -(BigComplex big, float other) => big.Subtract(new BigComplex(other));
+    public static BigComplex operator *(BigComplex big, float other) => big.Multiply(new BigComplex(other));
+    public static BigComplex operator /(BigComplex big, float other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator +(BigComplex big, double other) => big.Add(new BigComplex(other));
+    public static BigComplex operator -(BigComplex big, double other) => big.Subtract(new BigComplex(other));
+    public static BigComplex operator *(BigComplex big, double other) => big.Multiply(new BigComplex(other));
+    public static BigComplex operator /(BigComplex big, double other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator -(BigComplex big) => big.Negate();
 }
 

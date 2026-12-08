@@ -20,7 +20,10 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
         : this(BigDecimal.ValueOf(value), BigDecimal.One)
     {
     }
-
+    public BigRational(long value)
+    : this(BigDecimal.ValueOf(value), BigDecimal.One)
+    {
+    }
     public BigRational(BigDecimal num, BigDecimal denom)
     {
         var n = num;
@@ -372,4 +375,20 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
         }
         return result;
     }
+
+    public static BigRational operator +(BigRational big, BigRational other) => big.Add(other);
+    public static BigRational operator -(BigRational big, BigRational other) => big.Subtract(other);
+    public static BigRational operator *(BigRational big, BigRational other) => big.Multiply(other);
+    public static BigRational operator /(BigRational big, BigRational other) => big.Divide(other);
+
+    public static BigRational operator +(BigRational big, int other) => big.Add(new BigRational(other));
+    public static BigRational operator -(BigRational big, int other) => big.Subtract(new BigRational(other));
+    public static BigRational operator *(BigRational big, int other) => big.Multiply(new BigRational(other));
+    public static BigRational operator /(BigRational big, int other) => big.Divide(new BigRational(other));
+
+    public static BigRational operator +(BigRational big, long other) => big.Add(new BigRational(other));
+    public static BigRational operator -(BigRational big, long other) => big.Subtract(new BigRational(other));
+    public static BigRational operator *(BigRational big, long other) => big.Multiply(new BigRational(other));
+    public static BigRational operator /(BigRational big, long other) => big.Divide(new BigRational(other));
+    public static BigRational operator -(BigRational big) => big.Negate();
 }
