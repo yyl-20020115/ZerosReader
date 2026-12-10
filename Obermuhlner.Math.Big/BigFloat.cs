@@ -673,7 +673,9 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 
     int IComparable<BigFloat>.CompareTo(BigFloat? other) => CompareTo(other);
 
-    public virtual int CompareTo(BigFloat? other) => (other?.IsSpecial) == true ? -((IComparable<BigFloat>)other).CompareTo(this) : value.CompareTo(other.value);
+    public virtual int CompareTo(BigFloat? other) =>
+		(other?.IsSpecial) == true 
+			? -other!.CompareTo(this) : value.CompareTo(other!.value);
 
     /**
 	 * Returns whether <code>this</code> value is mathematically equal to the <code>other</code> value.
