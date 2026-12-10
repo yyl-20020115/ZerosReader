@@ -68,7 +68,7 @@ internal abstract class SeriesCalculator(bool calculateInPairs)
 
     private void AddFactor(BigRational factor)
     { 
-        _factors.Add(factor ?? throw new ArgumentNullException(nameof(factor), "Factor cannot be null"));
+        _factors.Add(factor);
     }
 
     protected abstract BigRational GetCurrentFactor();

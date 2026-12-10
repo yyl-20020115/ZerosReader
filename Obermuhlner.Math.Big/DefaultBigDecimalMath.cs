@@ -169,12 +169,8 @@ public static class DefaultBigDecimalMath
      */
     public static MathContext DefaultMathContext
     {
-        get => defaultMathContext;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            defaultMathContext = value;
-        }
+        get => defaultMathContext; 
+        set => ArgumentNullException.ThrowIfNull(defaultMathContext = value);
     }
 
     /**
@@ -183,10 +179,8 @@ public static class DefaultBigDecimalMath
      * @param precision the precision to use for calculations in the <code>runnable</code>
      * @param runnable the {@link Action} to execute
      */
-    public static void WithLocalMathContext(int precision, Action runnable)
-    {
-        WithLocalMathContext(new MathContext(precision), runnable);
-    }
+    public static void WithLocalMathContext(int precision, Action runnable) 
+        => WithLocalMathContext(new MathContext(precision), runnable);
 
     /**
      * Executes the given {@link Action} using the specified precision and {@link RoundingMode}.
@@ -195,10 +189,8 @@ public static class DefaultBigDecimalMath
      * @param roundingMode the {@link RoundingMode} to use for calculations in the <code>runnable</code>
      * @param runnable the {@link Action} to execute
      */
-    public static void WithLocalMathContext(int precision, RoundingMode roundingMode, Action runnable)
-    {
-        WithLocalMathContext(new MathContext(precision, roundingMode), runnable);
-    }
+    public static void WithLocalMathContext(int precision, RoundingMode roundingMode, Action runnable) 
+        => WithLocalMathContext(new MathContext(precision, roundingMode), runnable);
 
     /**
      * Executes the given {@link Action} using the specified {@link MathContext}.
@@ -218,7 +210,8 @@ public static class DefaultBigDecimalMath
      * @param precision the precision to use for calculations
      * @return the created {@link LocalMathContext} to be used in a try-with-resources statement
      */
-    public static LocalMathContext CreateLocalMathContext(int precision) => CreateLocalMathContext(new MathContext(precision));
+    public static LocalMathContext CreateLocalMathContext(int precision) 
+        => CreateLocalMathContext(new MathContext(precision));
 
     /**
      * Executes the given {@link Action} using the specified precision and {@link RoundingMode}.
@@ -227,7 +220,8 @@ public static class DefaultBigDecimalMath
      * @param roundingMode the {@link RoundingMode} to use for calculations in the <code>runnable</code>
      * @return the created {@link LocalMathContext} to be used in a try-with-resources statement
      */
-    public static LocalMathContext CreateLocalMathContext(int precision, RoundingMode roundingMode) => CreateLocalMathContext(new MathContext(precision, roundingMode));
+    public static LocalMathContext CreateLocalMathContext(int precision, RoundingMode roundingMode) 
+        => CreateLocalMathContext(new MathContext(precision, roundingMode));
 
     /**
      * Executes the given {@link Action} using the specified {@link MathContext}.
@@ -235,7 +229,7 @@ public static class DefaultBigDecimalMath
      * @param mathContext the {@link MathContext} to use for calculations
      * @return the created {@link LocalMathContext} to be used in a try-with-resources statement
      */
-    public static LocalMathContext CreateLocalMathContext(MathContext mathContext) => new LocalMathContext(mathContext);
+    public static LocalMathContext CreateLocalMathContext(MathContext mathContext) => new(mathContext);
 
     /**
      * Returns the current {@link MathContext} used for all mathematical functions in this class.
@@ -264,7 +258,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#round(BigDecimal, MathContext)
      */
-    public static BigDecimal Round(this BigDecimal value) => BigDecimalMath.Round(value, defaultMathContext);
+    public static BigDecimal Round(this BigDecimal value) 
+        => BigDecimalMath.Round(value, defaultMathContext);
 
     /**
      * Rounds the specified {@link BigDecimal} to the precision of the current {@link MathContext} including trailing zeroes.
@@ -274,7 +269,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#roundWithTrailingZeroes(BigDecimal, MathContext)
      */
-    public static BigDecimal RoundWithTrailingZeroes(this BigDecimal value) => BigDecimalMath.RoundWithTrailingZeroes(value, GetCurrentMathContext());
+    public static BigDecimal RoundWithTrailingZeroes(this BigDecimal value) 
+        => BigDecimalMath.RoundWithTrailingZeroes(value, GetCurrentMathContext());
 
     /**
      * Returns the {@link BigDecimal} that is <code>x + y</code> using the current {@link MathContext}.
@@ -285,7 +281,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimal#add(BigDecimal, MathContext)
      */
-    public static BigDecimal Add(this BigDecimal x, BigDecimal y) => x.Add(y, GetCurrentMathContext());
+    public static BigDecimal Add(this BigDecimal x, BigDecimal y) 
+        => x.Add(y, GetCurrentMathContext());
 
     /**
      * Returns the {@link BigDecimal} that is <code>x - y</code> using the current {@link MathContext}.
@@ -296,7 +293,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimal#subtract(BigDecimal, MathContext)
      */
-    public static BigDecimal Subtract(this BigDecimal x, BigDecimal y) => x.Subtract(y, GetCurrentMathContext());
+    public static BigDecimal Subtract(this BigDecimal x, BigDecimal y) 
+        => x.Subtract(y, GetCurrentMathContext());
 
     /**
      * Returns the {@link BigDecimal} that is <code>x * y</code> using the current {@link MathContext}.
@@ -307,7 +305,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimal#multiply(BigDecimal, MathContext)
      */
-    public static BigDecimal Multiply(this BigDecimal x, BigDecimal y) => x.Multiply(y, GetCurrentMathContext());
+    public static BigDecimal Multiply(this BigDecimal x, BigDecimal y) 
+        => x.Multiply(y, GetCurrentMathContext());
 
     /**
      * Returns the {@link BigDecimal} that is <code>x / y</code> using the current {@link MathContext}.
@@ -318,7 +317,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimal#divide(BigDecimal, MathContext)
      */
-    public static BigDecimal Divide(this BigDecimal x, BigDecimal y) => x.Divide(y, GetCurrentMathContext());
+    public static BigDecimal Divide(this BigDecimal x, BigDecimal y) 
+        => x.Divide(y, GetCurrentMathContext());
 
     /**
      * Returns the {@link BigDecimal} that is <code>x % y</code> using the current {@link MathContext}.
@@ -329,7 +329,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimal#remainder(BigDecimal, MathContext)
      */
-    public static BigDecimal Remainder(this BigDecimal x, BigDecimal y) => x.Remainder(y, GetCurrentMathContext());
+    public static BigDecimal Remainder(this BigDecimal x, BigDecimal y) 
+        => x.Remainder(y, GetCurrentMathContext());
 
     /**
      * Calculates the reciprocal of the specified {@link BigDecimal} using the current {@link MathContext}.
@@ -339,7 +340,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#reciprocal(BigDecimal, MathContext)
      */
-    public static BigDecimal Reciprocal(this BigDecimal x) => BigDecimalMath.Reciprocal(x, GetCurrentMathContext());
+    public static BigDecimal Reciprocal(this BigDecimal x) 
+        => BigDecimalMath.Reciprocal(x, GetCurrentMathContext());
 
     /**
      * Calculates the factorial of the specified {@link BigDecimal} using the current {@link MathContext}.
@@ -349,7 +351,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#factorial(BigDecimal, MathContext)
      */
-    public static BigDecimal Factorial(this BigDecimal x) => BigDecimalMath.Factorial(x, GetCurrentMathContext());
+    public static BigDecimal Factorial(this BigDecimal x)
+        => BigDecimalMath.Factorial(x, GetCurrentMathContext());
 
     /**
      * Calculates the gamma function of the specified {@link BigDecimal} using the current {@link MathContext}.
@@ -359,7 +362,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#gamma(BigDecimal, MathContext)
      */
-    public static BigDecimal Gamma(this BigDecimal x) => BigDecimalMath.Gamma(x, GetCurrentMathContext());
+    public static BigDecimal Gamma(this BigDecimal x) 
+        => BigDecimalMath.Gamma(x, GetCurrentMathContext());
 
     /**
      * Calculates the Bernoulli number for the specified index using the current {@link MathContext}.
@@ -369,7 +373,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#bernoulli(int, MathContext)
      */
-    public static BigDecimal Bernoulli(this int n) => BigDecimalMath.Bernoulli(n, GetCurrentMathContext());
+    public static BigDecimal Bernoulli(this int n) 
+        => BigDecimalMath.Bernoulli(n, GetCurrentMathContext());
 
     /**
      * Calculates {@link BigDecimal} x to the power of {@link BigDecimal} y (x<sup>y</sup>) using the current {@link MathContext}.
@@ -380,7 +385,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#pow(BigDecimal, BigDecimal, MathContext)
      */
-    public static BigDecimal Pow(this BigDecimal x, BigDecimal y) => BigDecimalMath.Pow(x, y, GetCurrentMathContext());
+    public static BigDecimal Pow(this BigDecimal x, BigDecimal y) 
+        => BigDecimalMath.Pow(x, y, GetCurrentMathContext());
 
     /**
      * Calculates {@link BigDecimal} x to the power of <code>long</code> y (x<sup>y</sup>) using the current {@link MathContext}.
@@ -391,7 +397,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#pow(BigDecimal, long, MathContext)
      */
-    public static BigDecimal Pow(this BigDecimal x, long y) => BigDecimalMath.Pow(x, y, GetCurrentMathContext());
+    public static BigDecimal Pow(this BigDecimal x, long y) 
+        => BigDecimalMath.Pow(x, y, GetCurrentMathContext());
 
     /**
      * Calculates the square root of {@link BigDecimal} x using the current {@link MathContext}.
@@ -401,7 +408,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#sqrt(BigDecimal, MathContext)
      */
-    public static BigDecimal Sqrt(this BigDecimal x) => BigDecimalMath.Sqrt(x, GetCurrentMathContext());
+    public static BigDecimal Sqrt(this BigDecimal x)
+        => BigDecimalMath.Sqrt(x, GetCurrentMathContext());
 
     /**
      * Calculates the n'th root of {@link BigDecimal} x using the current {@link MathContext}.
@@ -413,7 +421,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)
      */
-    public static BigDecimal Root(this BigDecimal x, BigDecimal n) => BigDecimalMath.Root(x, n, GetCurrentMathContext());
+    public static BigDecimal Root(this BigDecimal x, BigDecimal n) 
+        => BigDecimalMath.Root(x, n, GetCurrentMathContext());
 
     /**
      * Calculates the natural logarithm of {@link BigDecimal} x using the current {@link MathContext}.
@@ -423,7 +432,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#log(BigDecimal, MathContext)
      */
-    public static BigDecimal Log(this BigDecimal x) => BigDecimalMath.Log(x, GetCurrentMathContext());
+    public static BigDecimal Log(this BigDecimal x)
+        => BigDecimalMath.Log(x, GetCurrentMathContext());
 
     /**
      * Calculates the logarithm of {@link BigDecimal} x to the base 2 using the current {@link MathContext}.
@@ -433,7 +443,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#log2(BigDecimal, MathContext)
      */
-    public static BigDecimal Log2(this BigDecimal x) => BigDecimalMath.Log2(x, GetCurrentMathContext());
+    public static BigDecimal Log2(this BigDecimal x) 
+        => BigDecimalMath.Log2(x, GetCurrentMathContext());
 
     /**
      * Calculates the logarithm of {@link BigDecimal} x to the base 10 using the current {@link MathContext}.
@@ -443,7 +454,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#log10(BigDecimal, MathContext)
      */
-    public static BigDecimal Log10(this BigDecimal x) => BigDecimalMath.Log10(x, GetCurrentMathContext());
+    public static BigDecimal Log10(this BigDecimal x)
+        => BigDecimalMath.Log10(x, GetCurrentMathContext());
 
     /**
      * Returns the number pi using the current {@link MathContext}.
@@ -452,7 +464,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#pi(MathContext)
      */
-    public static BigDecimal Pi() => BigDecimalMath.Pi(GetCurrentMathContext());
+    public static BigDecimal Pi() 
+        => BigDecimalMath.Pi(GetCurrentMathContext());
 
     /**
      * Returns the number e using the current {@link MathContext}.
@@ -461,7 +474,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#e(MathContext)
      */
-    public static BigDecimal E() => BigDecimalMath.E(GetCurrentMathContext());
+    public static BigDecimal E() 
+        => BigDecimalMath.E(GetCurrentMathContext());
 
     /**
      * Calculates the natural exponent of {@link BigDecimal} x (e<sup>x</sup>) using the current {@link MathContext}.
@@ -471,7 +485,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#exp(BigDecimal, MathContext)
      */
-    public static BigDecimal Exp(this BigDecimal x) => BigDecimalMath.Exp(x, GetCurrentMathContext());
+    public static BigDecimal Exp(this BigDecimal x)
+        => BigDecimalMath.Exp(x, GetCurrentMathContext());
 
     /**
      * Calculates the sine (sinus) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -481,7 +496,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#sin(BigDecimal, MathContext)
      */
-    public static BigDecimal Sin(this BigDecimal x) => BigDecimalMath.Sin(x, GetCurrentMathContext());
+    public static BigDecimal Sin(this BigDecimal x)
+        => BigDecimalMath.Sin(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc sine (inverted sine) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -491,7 +507,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#asin(BigDecimal, MathContext)
      */
-    public static BigDecimal Asin(this BigDecimal x) => BigDecimalMath.Asin(x, GetCurrentMathContext());
+    public static BigDecimal Asin(this BigDecimal x)
+        => BigDecimalMath.Asin(x, GetCurrentMathContext());
 
     /**
      * Calculates the cosine (cosinus) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -499,7 +516,8 @@ public static class DefaultBigDecimalMath
      * @param x the {@link BigDecimal} to calculate the cosine for
      * @return the calculated cosine {@link BigDecimal} with the precision specified in the current {@link MathContext}
      */
-    public static BigDecimal Cos(this BigDecimal x) => BigDecimalMath.Cos(x, GetCurrentMathContext());
+    public static BigDecimal Cos(this BigDecimal x) 
+        => BigDecimalMath.Cos(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc cosine (inverted cosine) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -509,7 +527,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#acos(BigDecimal, MathContext)
      */
-    public static BigDecimal Acos(this BigDecimal x) => BigDecimalMath.Acos(x, GetCurrentMathContext());
+    public static BigDecimal Acos(this BigDecimal x)
+        => BigDecimalMath.Acos(x, GetCurrentMathContext());
 
     /**
      * Calculates the tangens of {@link BigDecimal} x using the current {@link MathContext}.
@@ -519,7 +538,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#tan(BigDecimal, MathContext)
      */
-    public static BigDecimal Tan(this BigDecimal x) => BigDecimalMath.Tan(x, GetCurrentMathContext());
+    public static BigDecimal Tan(this BigDecimal x) 
+        => BigDecimalMath.Tan(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc tangens (inverted tangens) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -529,7 +549,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#atan(BigDecimal, MathContext)
      */
-    public static BigDecimal Atan(this BigDecimal x) => BigDecimalMath.Atan(x, GetCurrentMathContext());
+    public static BigDecimal Atan(this BigDecimal x)
+        => BigDecimalMath.Atan(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc tangens (inverted tangens) of {@link BigDecimal} y / x in the range -<i>pi</i> to <i>pi</i> using the current {@link MathContext}.
@@ -540,7 +561,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see #atan2(BigDecimal, BigDecimal)
      */
-    public static BigDecimal Atan2(this BigDecimal y, BigDecimal x) => BigDecimalMath.Atan2(y, x, GetCurrentMathContext());
+    public static BigDecimal Atan2(this BigDecimal y, BigDecimal x) 
+        => BigDecimalMath.Atan2(y, x, GetCurrentMathContext());
 
     /**
      * Calculates the cotangens of {@link BigDecimal} x using the current {@link MathContext}.
@@ -550,7 +572,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#cot(BigDecimal, MathContext)
      */
-    public static BigDecimal Cot(this BigDecimal x) => BigDecimalMath.Cot(x, GetCurrentMathContext());
+    public static BigDecimal Cot(this BigDecimal x)
+        => BigDecimalMath.Cot(x, GetCurrentMathContext());
 
     /**
      * Calculates the inverse cotangens (arc cotangens) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -560,7 +583,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#acot(BigDecimal, MathContext)
      */
-    public static BigDecimal Acot(this BigDecimal x) => BigDecimalMath.Acot(x, GetCurrentMathContext());
+    public static BigDecimal Acot(this BigDecimal x) 
+        => BigDecimalMath.Acot(x, GetCurrentMathContext());
 
     /**
      * Calculates the hyperbolic sine of {@link BigDecimal} x using the current {@link MathContext}.
@@ -570,7 +594,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#sinh(BigDecimal, MathContext)
      */
-    public static BigDecimal Sinh(this BigDecimal x) => BigDecimalMath.Sinh(x, GetCurrentMathContext());
+    public static BigDecimal Sinh(this BigDecimal x) 
+        => BigDecimalMath.Sinh(x, GetCurrentMathContext());
 
     /**
      * Calculates the hyperbolic cosine of {@link BigDecimal} x using the current {@link MathContext}.
@@ -580,7 +605,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#cosh(BigDecimal, MathContext)
      */
-    public static BigDecimal Cosh(this BigDecimal x) => BigDecimalMath.Cosh(x, GetCurrentMathContext());
+    public static BigDecimal Cosh(this BigDecimal x)
+        => BigDecimalMath.Cosh(x, GetCurrentMathContext());
 
     /**
      * Calculates the hyperbolic tangens of {@link BigDecimal} x using the current {@link MathContext}.
@@ -590,7 +616,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#tanh(BigDecimal, MathContext)
      */
-    public static BigDecimal Tanh(this BigDecimal x) => BigDecimalMath.Tanh(x, GetCurrentMathContext());
+    public static BigDecimal Tanh(this BigDecimal x) 
+        => BigDecimalMath.Tanh(x, GetCurrentMathContext());
 
     /**
      * Calculates the hyperbolic cotangens of {@link BigDecimal} x using the current {@link MathContext}.
@@ -600,7 +627,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#coth(BigDecimal, MathContext)
      */
-    public static BigDecimal Coth(this BigDecimal x) => BigDecimalMath.Coth(x, GetCurrentMathContext());
+    public static BigDecimal Coth(this BigDecimal x)
+        => BigDecimalMath.Coth(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc hyperbolic sine (inverse hyperbolic sine) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -610,7 +638,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#asinh(BigDecimal, MathContext)
      */
-    public static BigDecimal Asinh(this BigDecimal x) => BigDecimalMath.Asinh(x, GetCurrentMathContext());
+    public static BigDecimal Asinh(this BigDecimal x) 
+        => BigDecimalMath.Asinh(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc hyperbolic cosine (inverse hyperbolic cosine) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -620,7 +649,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#acosh(BigDecimal, MathContext)
      */
-    public static BigDecimal Acosh(this BigDecimal x) => BigDecimalMath.Acosh(x, GetCurrentMathContext());
+    public static BigDecimal Acosh(this BigDecimal x) 
+        => BigDecimalMath.Acosh(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc hyperbolic tangens (inverse hyperbolic tangens) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -630,7 +660,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#atanh(BigDecimal, MathContext)
      */
-    public static BigDecimal Atanh(this BigDecimal x) => BigDecimalMath.Atanh(x, GetCurrentMathContext());
+    public static BigDecimal Atanh(this BigDecimal x) 
+        => BigDecimalMath.Atanh(x, GetCurrentMathContext());
 
     /**
      * Calculates the arc hyperbolic cotangens (inverse hyperbolic cotangens) of {@link BigDecimal} x using the current {@link MathContext}.
@@ -640,7 +671,8 @@ public static class DefaultBigDecimalMath
      * @see #currentMathContext()
      * @see BigDecimalMath#acoth(BigDecimal, MathContext)
      */
-    public static BigDecimal Acoth(this BigDecimal x) => BigDecimalMath.Acoth(x, GetCurrentMathContext());
+    public static BigDecimal Acoth(this BigDecimal x) 
+        => BigDecimalMath.Acoth(x, GetCurrentMathContext());
 
     /**
      * The local context used to push and pop a {@link MathContext} on the stack.
@@ -653,8 +685,7 @@ public static class DefaultBigDecimalMath
 
         public LocalMathContext(MathContext mathContext)
         {
-            this.mathContext = mathContext;
-            PushMathContext(mathContext);
+            PushMathContext(this.mathContext = mathContext);
         }
 
         public void Dispose() => PopMathContext();

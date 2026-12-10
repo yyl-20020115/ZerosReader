@@ -6,7 +6,7 @@ internal class ExpCalculator : SeriesCalculator
     public static readonly ExpCalculator Instance = new();
 
     private int _n;
-    private BigRational _oneOverFactorialOfN = BigRational.ONE;
+    private BigRational _oneOverFactorialOfN = BigRational.One;
 
     private ExpCalculator()
     {
@@ -31,7 +31,7 @@ internal class SinCalculator : SeriesCalculator
 
     private int _n;
     private bool _negative;
-    private BigRational _factorial2nPlus1 = BigRational.ONE;
+    private BigRational _factorial2nPlus1 = BigRational.One;
 
     private SinCalculator() : base(true)
     {
@@ -62,7 +62,7 @@ internal class CosCalculator : SeriesCalculator
 
     private int _n;
     private bool _negative;
-    private BigRational _factorial2n = BigRational.ONE;
+    private BigRational _factorial2n = BigRational.One;
 
     private CosCalculator() : base(true)
     {
@@ -91,9 +91,9 @@ internal class AsinCalculator : SeriesCalculator
     public static readonly AsinCalculator Instance = new();
 
     private int _n;
-    private BigRational _factorial2n = BigRational.ONE;
-    private BigRational _factorialN = BigRational.ONE;
-    private BigRational _fourPowerN = BigRational.ONE;
+    private BigRational _factorial2n = BigRational.One;
+    private BigRational _factorialN = BigRational.One;
+    private BigRational _fourPowerN = BigRational.One;
 
     private AsinCalculator()
     {
@@ -139,7 +139,7 @@ internal class SinhCalculator : SeriesCalculator
     public static readonly SinhCalculator Instance = new();
 
     private int _n;
-    private BigRational _factorial2nPlus1 = BigRational.ONE;
+    private BigRational _factorial2nPlus1 = BigRational.One;
 
     private SinhCalculator() : base(true)
     {
@@ -164,7 +164,7 @@ internal class CoshCalculator : SeriesCalculator
     public static readonly CoshCalculator Instance = new();
 
     private int _n;
-    private BigRational _factorial2n = BigRational.ONE;
+    private BigRational _factorial2n = BigRational.One;
 
     private CoshCalculator() : base(true)
     {

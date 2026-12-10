@@ -43,7 +43,6 @@ public static class RiemannZetaZeros
             if (Math.Abs(root - candidate) < eps)
                 return true;
         }
-
         return false;
     }
 
@@ -71,8 +70,7 @@ public static class RiemannZetaZeros
             }
             else
             {
-                left = middle;
-                leftValue = middleValue;
+                (left, leftValue) = (middle, middleValue);
             }
         }
 
@@ -85,10 +83,10 @@ public static class RiemannZetaZeros
         ArgumentOutOfRangeException.ThrowIfNegative(t);
 
         var theta = Theta(t);
-        var zeta = ZetaCriticalLine(t);
+        var zeta = ZetaCriticalLineByEta(t);
 
-        return (BigComplex.ValueOf(0, theta)
-            .Exp(MathContext.Unlimited) * zeta).real;
+        return (BigComplex.AsImaginary(theta)
+            .Exp(MathContext.Unlimited) * zeta).Real;
     }
 
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
@@ -96,40 +94,37 @@ public static class RiemannZetaZeros
     {
         var s = BigComplex.ValueOf(0.25, t / 2.0);
         var logGamma = LogGamma(s);
-        return logGamma.imaginary - 0.5 * t * Math.Log(Math.PI);
+        return logGamma.Imaginary - 0.5 * t * Math.Log(Math.PI);
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
-    static BigComplex ZetaCriticalLine(double t) => ZetaByEta(t);
-
-    static BigComplex ZetaByEta(double t)
+    static BigComplex ZetaCriticalLineByEta(double t, int terms = 100000, double eps= 1e-14)
     {
         var s = new BigComplex(0.5, t);
 
         // η(s) = Σ (-1)^(n+1) n^(-s)
         // ζ(s) = η(s)/(1 - 2^(1-s))
-
-        const int terms = 100000;
-
         var eta = BigComplex.Zero;
 
         for (int n = 1; n <= terms; n++)
         {
             var sign = (n & 1) == 1 ? 1.0 : -1.0;
-            var npow = BigComplex.ValueOf((double)n).Pow(-s, MathContext.Unlimited);
-            eta += BigComplex.ValueOf(sign) * npow;
+            var npow = BigComplex.AsReal(n).Pow(-s, MathContext.Unlimited);
+            eta += BigComplex.AsReal(sign) * npow;
         }
 
         var denominator =
-            BigComplex.ValueOf(1.0) - BigComplex.ValueOf(2.0).Pow(BigComplex.ValueOf(1.0) - s, MathContext.Unlimited);
+            BigComplex.One - BigComplex.Two.Pow(BigComplex.One - s,
+                MathContext.Unlimited);
 
-        return denominator.Magnitude < 1e-14
+        return denominator.Magnitude < eps
             ? BigComplex.Zero
             : eta / denominator
             ;
     }
-    static readonly BigComplex Pi = new(Math.PI, 0);
+    static readonly BigComplex Pi = BigComplex.AsReal(Math.PI);
+    static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
     // 近似计算复数 log Γ。
     static BigComplex LogGamma(BigComplex z)
     {
@@ -146,29 +141,25 @@ public static class RiemannZetaZeros
             1.5056327351493116e-7
         ];
 
-        if (z.real < 0.5)
+        if (z.Real < 0.5)
         {
             var reflected = Pi
                 - (Pi * z).Sin(MathContext.Unlimited).Log(MathContext.Unlimited)
-                - LogGamma(BigComplex.ValueOf(1.0) - z);
+                - LogGamma(BigComplex.One - z);
 
             return reflected;
         }
 
         z -= 1.0;
-        var x = new BigComplex(0.99999999999980993);
+        var x = NearOne;
 
         for (int i = 0; i < coefficients.Length; i++)
-            x +=  BigComplex.ValueOf(coefficients[i]) / (z + i + 1);
+            x += BigComplex.AsReal(coefficients[i]) / (z + i + 1);
 
         var t = z + coefficients.Length - 0.5;
-
-        return
-            new BigComplex(BigDecimal.ValueOf(0.5) * BigDecimal.Pi.Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
-            + (z + 0.5) * t.Log(MathContext.Unlimited)
-            - t
-            + x.Log(MathContext.Unlimited)
-            ;
-
+        return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(MathContext.Unlimited))
+                + (z + 0.5) * t.Log(MathContext.Unlimited) 
+                - t + x.Log(MathContext.Unlimited)
+                ;
     }
 }

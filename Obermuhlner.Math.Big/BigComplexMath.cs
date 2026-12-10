@@ -82,9 +82,9 @@ public static class BigComplexMath
 	 */
     public static BigComplex Factorial(this BigComplex x, MathContext mathContext)
     {
-        if (x.IsReal && BigDecimalMath.IsIntValue(x.real) && x.real.ToInt32Exact() > 0)
+        if (x.IsReal && BigDecimalMath.IsIntValue(x.Real) && x.Real.ToInt32Exact() > 0)
         {
-            return BigComplex.ValueOf(BigDecimalMath.Factorial(x.real.ToInt32Exact()).Round(mathContext));
+            return BigComplex.ValueOf(BigDecimalMath.Factorial(x.Real.ToInt32Exact()).Round(mathContext));
         }
 
         // https://en.wikipedia.org/wiki/Spouge%27s_approximation
@@ -142,10 +142,10 @@ public static class BigComplexMath
     {
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
-        var expRe = BigDecimalMath.Exp(x.real, mc);
+        var expRe = BigDecimalMath.Exp(x.Real, mc);
         return BigComplex.ValueOf(
-                expRe.Multiply(BigDecimalMath.Cos(x.imaginary, mc), mc).Round(mathContext),
-                expRe.Multiply(BigDecimalMath.Sin(x.imaginary, mc), mc)).Round(mathContext);
+                expRe.Multiply(BigDecimalMath.Cos(x.Imaginary, mc), mc).Round(mathContext),
+                expRe.Multiply(BigDecimalMath.Sin(x.Imaginary, mc), mc)).Round(mathContext);
     }
 
     /**
@@ -162,8 +162,8 @@ public static class BigComplexMath
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
         return BigComplex.ValueOf(
-                BigDecimalMath.Sin(x.real, mc).Multiply(BigDecimalMath.Cosh(x.imaginary, mc), mc).Round(mathContext),
-                BigDecimalMath.Cos(x.real, mc).Multiply(BigDecimalMath.Sinh(x.imaginary, mc), mc).Round(mathContext));
+                BigDecimalMath.Sin(x.Real, mc).Multiply(BigDecimalMath.Cosh(x.Imaginary, mc), mc).Round(mathContext),
+                BigDecimalMath.Cos(x.Real, mc).Multiply(BigDecimalMath.Sinh(x.Imaginary, mc), mc).Round(mathContext));
     }
 
     /**
@@ -178,8 +178,8 @@ public static class BigComplexMath
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
         return BigComplex.ValueOf(
-                BigDecimalMath.Cos(x.real, mc).Multiply(BigDecimalMath.Cosh(x.imaginary, mc), mc).Round(mathContext),
-                BigDecimalMath.Sin(x.real, mc).Multiply(BigDecimalMath.Sinh(x.imaginary, mc), mc).Negate().Round(mathContext));
+                BigDecimalMath.Cos(x.Real, mc).Multiply(BigDecimalMath.Cosh(x.Imaginary, mc), mc).Round(mathContext),
+                BigDecimalMath.Sin(x.Real, mc).Multiply(BigDecimalMath.Sinh(x.Imaginary, mc), mc).Negate().Round(mathContext));
     }
 
     // 
