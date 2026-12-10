@@ -6,48 +6,45 @@ public static class RiemannZetaZeros
 {
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
 
-    public static List<double> FindZerosBySignChange(double end = 50, double step = 0.005)
+    public static List<double> FindRoots(double end = 50, double step = 0.005)
     {
         List<double> roots = [0];
 
-        var previousT = 0.0;
-        var previousZ = HardyZ(previousT);
+        var lastT = 0.0;
+        var lastZ = HardyZ(lastT);
 
-        for (var t = step; t <= end; t += step)
+        for (var thisT = step; thisT <= end; thisT += step)
         {
-            var currentZ = HardyZ(t);
+            var thisZ = HardyZ(thisT);
 
-            if (previousZ == 0.0)
+            if (lastZ == 0.0)
             {
-                if (NoRootNear(roots, previousT))
-                    roots.Add(previousT);
+                if (!IsAnyRootNear(roots, lastT))
+                    roots.Add(lastT);
             }
-            else if (previousZ * currentZ < 0.0)
+            else if (lastZ * thisZ < 0.0) //Sign Changed
             {
-                var root = BisectRoot(previousT, t);
-
-                if (NoRootNear(roots, root))
+                var root = BisectRoot(lastT, thisT);
+                if (!IsAnyRootNear(roots, root))
                     roots.Add(root);
             }
 
-            previousT = t;
-            previousZ = currentZ;
+            lastT = thisT;
+            lastZ = thisZ;
         }
 
         return roots;
     }
 
-    static bool NoRootNear(
-        List<double> roots,
-        double candidate)
+    static bool IsAnyRootNear(List<double> roots, double candidate, double eps = 1e-8)
     {
         foreach (var root in roots)
         {
-            if (Math.Abs(root - candidate) < 1e-8)
-                return false;
+            if (Math.Abs(root - candidate) < eps)
+                return true;
         }
 
-        return true;
+        return false;
     }
 
     static double BisectRoot(
@@ -57,17 +54,16 @@ public static class RiemannZetaZeros
         int maxIterations = 100)
     {
         var leftValue = HardyZ(left);
+        var absTolerance = tolerance / 10.0;
 
         for (int i = 0; i < maxIterations; i++)
         {
             var middle = (left + right) / 2.0;
             var middleValue = HardyZ(middle);
 
-            if (Math.Abs(middleValue) < 1e-13 ||
-                right - left < tolerance)
-            {
+            if (Math.Abs(middleValue) < absTolerance
+                || right - left < tolerance)
                 return middle;
-            }
 
             if (leftValue * middleValue < 0.0)
             {
@@ -91,15 +87,16 @@ public static class RiemannZetaZeros
         var theta = Theta(t);
         var zeta = ZetaCriticalLine(t);
 
-        return ((new BigComplex(0, theta)).Exp(MathContext.Unlimited) * zeta).real.ToDouble();
+        return (BigComplex.ValueOf(0, theta)
+            .Exp(MathContext.Unlimited) * zeta).real;
     }
 
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
     static double Theta(double t)
     {
-        var s = new BigComplex(0.25, t / 2.0);
+        var s = BigComplex.ValueOf(0.25, t / 2.0);
         var logGamma = LogGamma(s);
-        return (logGamma.imaginary.ToDouble() - 0.5 * t * Math.Log(Math.PI));
+        return logGamma.imaginary - 0.5 * t * Math.Log(Math.PI);
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
@@ -115,22 +112,20 @@ public static class RiemannZetaZeros
 
         const int terms = 100000;
 
-        var eta = BigComplex.ZERO;
+        var eta = BigComplex.Zero;
 
         for (int n = 1; n <= terms; n++)
         {
             var sign = (n & 1) == 1 ? 1.0 : -1.0;
-
-            var npow = (new BigComplex(n)).Pow(-s, MathContext.Unlimited);
-
-            eta += new BigComplex(sign) * npow;
+            var npow = BigComplex.ValueOf((double)n).Pow(-s, MathContext.Unlimited);
+            eta += BigComplex.ValueOf(sign) * npow;
         }
 
         var denominator =
-            new BigComplex(1.0) - (new BigComplex(2.0)).Pow(new BigComplex(1.0) - s, MathContext.Unlimited);
+            BigComplex.ValueOf(1.0) - BigComplex.ValueOf(2.0).Pow(BigComplex.ValueOf(1.0) - s, MathContext.Unlimited);
 
-        return denominator.Magnitude.ToDouble() < 1e-14
-            ? BigComplex.ZERO
+        return denominator.Magnitude < 1e-14
+            ? BigComplex.Zero
             : eta / denominator
             ;
     }
@@ -151,11 +146,11 @@ public static class RiemannZetaZeros
             1.5056327351493116e-7
         ];
 
-        if (z.real.ToDouble() < 0.5)
+        if (z.real < 0.5)
         {
             var reflected = Pi
                 - (Pi * z).Sin(MathContext.Unlimited).Log(MathContext.Unlimited)
-                - LogGamma(new BigComplex(1.0) - z);
+                - LogGamma(BigComplex.ValueOf(1.0) - z);
 
             return reflected;
         }
@@ -164,15 +159,16 @@ public static class RiemannZetaZeros
         var x = new BigComplex(0.99999999999980993);
 
         for (int i = 0; i < coefficients.Length; i++)
-            x += new BigComplex(coefficients[i]) / (z + i + 1);
+            x +=  BigComplex.ValueOf(coefficients[i]) / (z + i + 1);
 
         var t = z + coefficients.Length - 0.5;
 
         return
-            new BigComplex(new BigDecimal(0.5) * BigDecimal.Pi.Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
+            new BigComplex(BigDecimal.ValueOf(0.5) * BigDecimal.Pi.Multiply(BigDecimal.ValueOf(2.0)).Log(MathContext.Unlimited), BigDecimal.Zero)
             + (z + 0.5) * t.Log(MathContext.Unlimited)
             - t
-            + x.Log(MathContext.Unlimited);
+            + x.Log(MathContext.Unlimited)
+            ;
 
     }
 }

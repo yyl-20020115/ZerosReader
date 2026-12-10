@@ -20,12 +20,14 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
     /**
 	 * Zero represented as complex number.
 	 */
-    public static readonly BigComplex ZERO = new(BigDecimal.Zero, BigDecimal.Zero);
+    public static readonly BigComplex Zero = new(BigDecimal.Zero, BigDecimal.Zero);
 
     /**
 	 * Real 1 represented as complex number.
 	 */
-    public static readonly BigComplex ONE = new(BigDecimal.One, BigDecimal.Zero);
+    public static readonly BigComplex One = new(BigDecimal.One, BigDecimal.Zero);
+    public static readonly BigComplex Half = new(BigDecimal.Half, BigDecimal.Zero);
+    public static readonly BigComplex Two = new(BigDecimal.Two, BigDecimal.Zero);
 
     /**
 	 * Imaginary 1 represented as complex number.
@@ -35,12 +37,12 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
     /**
 	 * The real {@link BigDecimal} part of this complex number.
 	 */
-    public BigDecimal real = real;
+    public readonly BigDecimal real = real;
 
     /**
 	 * The imaginary {@link BigDecimal} part of this complex number.
 	 */
-    public BigDecimal imaginary = imaginary;
+    public readonly BigDecimal imaginary = imaginary;
     public BigComplex(double real = 0.0, double imaginary = 0.0)
         : this(BigDecimal.ValueOf(real), BigDecimal.ValueOf(imaginary))
     {
@@ -431,13 +433,13 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
             switch (imaginary.Sign)
             {
                 case 0:
-                    return ZERO;
+                    return Zero;
                 default:
                     if (imaginary.CompareTo(BigDecimal.One) == 0) return I;
                     break;
             }
         }
-        return imaginary.Sign == 0 && real.CompareTo(BigDecimal.One) == 0 ? ONE : new BigComplex(real, imaginary);
+        return imaginary.Sign == 0 && real.CompareTo(BigDecimal.One) == 0 ? One : new BigComplex(real, imaginary);
     }
 
     /**
@@ -449,7 +451,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return the complex number
 	 */
     public static BigComplex ValueOfPolar(BigDecimal radius, BigDecimal angle, MathContext mathContext) => radius.Sign == 0
-            ? ZERO
+            ? Zero
             : ValueOf(
                 radius.Multiply(BigDecimalMath.Cos(angle, mathContext), mathContext),
                 radius.Multiply(BigDecimalMath.Sin(angle, mathContext), mathContext));

@@ -126,7 +126,7 @@ public static class BigComplexMath
 	 * @see BigDecimalMath#gamma(BigDecimal, MathContext)
 	 * @see #factorial(BigComplex, MathContext)
 	 */
-    public static BigComplex Gamma(this BigComplex x, MathContext mathContext) => Factorial(x.Subtract(BigComplex.ONE), mathContext);
+    public static BigComplex Gamma(this BigComplex x, MathContext mathContext) => Factorial(x.Subtract(BigComplex.One), mathContext);
 
 
     /**
@@ -244,7 +244,7 @@ public static class BigComplexMath
     {
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
-        return BigComplex.I.Negate().Multiply(Log(BigComplex.I.Multiply(x, mc).Add(Sqrt(BigComplex.ONE.Subtract(x.Multiply(x, mc), mc), mc), mc), mc), mc).Round(mathContext);
+        return BigComplex.I.Negate().Multiply(Log(BigComplex.I.Multiply(x, mc).Add(Sqrt(BigComplex.One.Subtract(x.Multiply(x, mc), mc), mc), mc), mc), mc).Round(mathContext);
     }
 
     /**
@@ -260,7 +260,7 @@ public static class BigComplexMath
     {
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
-        return BigComplex.I.Negate().Multiply(Log(x.Add(Sqrt(x.Multiply(x, mc).Subtract(BigComplex.ONE, mc), mc), mc), mc), mc).Round(mathContext);
+        return BigComplex.I.Negate().Multiply(Log(x.Add(Sqrt(x.Multiply(x, mc).Subtract(BigComplex.One, mc), mc), mc), mc), mc).Round(mathContext);
     }
 
     /**
@@ -321,10 +321,10 @@ public static class BigComplexMath
 
         if (y < 0)
         {
-            return BigComplex.ONE.Divide(Pow(x, -y, mc), mc).Round(mathContext);
+            return BigComplex.One.Divide(Pow(x, -y, mc), mc).Round(mathContext);
         }
 
-        var result = BigComplex.ONE;
+        var result = BigComplex.One;
         while (y > 0)
         {
             if ((y & 1) == 1)
@@ -410,7 +410,7 @@ public static class BigComplexMath
     {
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
 
-        return Pow(x, BigComplex.ONE.Divide(n, mc), mc).Round(mathContext);
+        return Pow(x, BigComplex.One.Divide(n, mc), mc).Round(mathContext);
     }
 
     // TODO add Root() for the k'th root - https://math.stackexchange.com/questions/322481/principal-nth-root-of-a-complex-number 

@@ -964,6 +964,8 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 */
     public sealed class BigFloatContext
     {
+		public static readonly BigFloatContext DEFAULT = new(MathContext.Unlimited);
+
         //private static long serialVersionUID = -5787473786808803161L;
         public readonly BigFloat NEGATIVE_ONE;
         public readonly BigFloat ZERO;
@@ -1542,5 +1544,16 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat operator *(BigFloat big, double other) => big.Multiply(new BigFloat(new BigDecimal(other), big._context));
     public static BigFloat operator /(BigFloat big, double other) => big.Divide(new BigFloat(new BigDecimal(other), big._context));
     public static BigFloat operator -(BigFloat big) => ZERO - big;
+
+
+    public static implicit operator double(BigFloat value) => value.ToDouble();
+    public static implicit operator int(BigFloat value) => value.ToInt();
+    public static implicit operator long(BigFloat value) => value.ToLong();
+    public static implicit operator BigDecimal(BigFloat value) => value.ToBigDecimal();
+    public static implicit operator BigFloat(long value) => new(value, BigFloatContext.DEFAULT);
+    public static implicit operator BigFloat(float value) => new(value, BigFloatContext.DEFAULT);
+    public static implicit operator BigFloat(double value) => new(value, BigFloatContext.DEFAULT);
+    public static implicit operator BigFloat(decimal value) => new(value, BigFloatContext.DEFAULT);
+    public static implicit operator BigFloat(BigDecimal value) => new(value, BigFloatContext.DEFAULT);
 }
 

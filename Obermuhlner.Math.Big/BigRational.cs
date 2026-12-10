@@ -319,13 +319,15 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
             ? ZERO
             : numerator.CompareTo(BigDecimal.One) == 0 && denominator.CompareTo(BigDecimal.One) == 0
             ? ONE
-            : new BigRational(numerator, denominator);
+            : new (numerator, denominator)
+        ;
 
     public static BigRational Min(params BigRational[] values)
     {
         if (values.Length == 0) return ZERO;
         var result = values[0];
-        for (int i = 1; i < values.Length; i++) result = result.Min(values[i]);
+        for (int i = 1; i < values.Length; i++) 
+            result = result.Min(values[i]);
         return result;
     }
 
@@ -333,7 +335,8 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
     {
         if (values.Length == 0) return ZERO;
         var result = values[0];
-        for (int i = 1; i < values.Length; i++) result = result.Max(values[i]);
+        for (int i = 1; i < values.Length; i++) 
+            result = result.Max(values[i]);
         return result;
     }
 
@@ -391,4 +394,11 @@ public class BigRational : IComparable<BigRational>, IEquatable<BigRational>
     public static BigRational operator *(BigRational big, long other) => big.Multiply(new BigRational(other));
     public static BigRational operator /(BigRational big, long other) => big.Divide(new BigRational(other));
     public static BigRational operator -(BigRational big) => big.Negate();
+
+    public static implicit operator double(BigRational value) => value.ToDouble();
+    public static implicit operator BigDecimal(BigRational value) => value.ToBigDecimal();
+    public static implicit operator float(BigRational value) => value.ToSingle();
+    public static implicit operator BigRational(int value) => new(value);
+    public static implicit operator BigRational(long value) => new(value);
+    public static implicit operator BigRational(BigDecimal value) => new(value);
 }

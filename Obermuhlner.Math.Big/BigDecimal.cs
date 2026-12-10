@@ -22,6 +22,8 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
 
     /// <summary>One with scale 0.</summary>
     public static readonly BigDecimal One = new(BigInteger.One, 0);
+    public static readonly BigDecimal Two = new(2, 0);
+    public static readonly BigDecimal Half = new("0.5");
 
     /// <summary>Ten with scale 0.</summary>
     public static readonly BigDecimal Ten = new(BigTen, 0);
@@ -259,7 +261,6 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     /// <summary>Compares this BigDecimal numerically with another.</summary>
     public readonly int CompareTo(BigDecimal other)
     {
-        ArgumentNullException.ThrowIfNull(other);
         if (_scale == other._scale)
             return _unscaledValue.CompareTo(other._unscaledValue);
 
@@ -787,7 +788,7 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     /// <summary>Converts this BigDecimal to a long.</summary>
     public readonly long ToInt64() => (long)ToBigInteger();
 
-    /// <summary>Converts this BigDecimal to a long, throwing if any information would be lost.</summary>
+    /// <summary>Converts this BigDecimal to a long, throwing if  any information would be lost.</summary>
     public readonly long ToInt64Exact()
     {
         var value = ToBigIntegerExact();
@@ -931,4 +932,17 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public static bool operator >(BigDecimal left, BigDecimal right) => left.CompareTo(right) > 0;
 
     public static bool operator >=(BigDecimal left, BigDecimal right) => left.CompareTo(right) >= 0;
+
+
+    public static implicit operator double(BigDecimal value) => value.ToDouble();
+    public static implicit operator int(BigDecimal value) => value.ToInt32();
+    public static implicit operator long(BigDecimal value) => value.ToInt64();
+    public static implicit operator float(BigDecimal value) => value.ToSingle();
+    public static implicit operator decimal(BigDecimal value) => value.ToDecimal();
+    public static implicit operator BigDecimal(int value) => new(value);
+    public static implicit operator BigDecimal(long value) => new(value);
+    public static implicit operator BigDecimal(float value) => new(value);
+    public static implicit operator BigDecimal(double value) => new(value);
+    public static implicit operator BigDecimal(decimal value) => new(value);
+
 }

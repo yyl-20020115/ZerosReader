@@ -659,7 +659,7 @@ public static class BigDecimalMath
             result = result.Subtract(LogThree(mcDouble).Multiply(BigDecimal.ValueOf(-factorOfThree), mc));
         }
 
-        if (ReferenceEquals(x, correctedX))
+        if (x.Equals(correctedX))
             return LogUsingNewton(x, mathContext);
 
         result = result.Add(LogUsingNewton(correctedX, mc), mc);
@@ -805,7 +805,7 @@ public static class BigDecimalMath
         MathContext mc = new(mathContext.Precision + 10, mathContext.RoundingMode);
         var z = BigDecimal.One.Add(fractionalPart.Divide(integralPart, mc));
         var t = ExpTaylor(z, mc);
-        var result = Pow(t, integralPart.ToInt32Exact(), mc);
+        var result = Pow(t, (long)integralPart.ToInt32Exact(), mc);
         return Round(result, mathContext);
     }
 
@@ -814,7 +814,7 @@ public static class BigDecimalMath
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
         x = x.Divide(BigDecimal.ValueOf(256), mc);
         var result = ExpCalculator.Instance.Calculate(x, mc);
-        result = Pow(result, 256, mc);
+        result = Pow(result, (long)256, mc);
         return Round(result, mathContext);
     }
 
