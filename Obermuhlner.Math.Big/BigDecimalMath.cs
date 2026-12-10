@@ -7,13 +7,6 @@ namespace Obermuhlner.Math.Big;
 /// </summary>
 public static class BigDecimalMath
 {
-    private static readonly BigDecimal Two = BigDecimal.ValueOf(2);
-    private static readonly BigDecimal Three = BigDecimal.ValueOf(3);
-    private static readonly BigDecimal MinusOne = BigDecimal.ValueOf(-1);
-    private static readonly BigDecimal OneHalf = BigDecimal.ValueOf(0.5);
-    private static readonly BigDecimal OneHundredEighty = BigDecimal.ValueOf(180);
-    private static readonly BigDecimal DoubleMaxValue = BigDecimal.ValueOf(double.MaxValue);
-
     private const int ExpectedInitialPrecision = 15;
 
     private static BigDecimal? _log2Cache;
@@ -27,8 +20,6 @@ public static class BigDecimalMath
     private static BigDecimal? _eCache;
     private static readonly Lock ECacheLock = new();
 
-    private static readonly BigDecimal RoughlyTwoPi = new BigDecimal("3.141592653589793").Multiply(Two);
-
     private static readonly BigDecimal[] FactorialCache = new BigDecimal[100];
 
     static BigDecimalMath()
@@ -37,7 +28,7 @@ public static class BigDecimalMath
         FactorialCache[0] = result;
         for (int i = 1; i < FactorialCache.Length; i++)
         {
-            result = result.Multiply(BigDecimal.ValueOf(i));
+            result = result.Multiply(BigDecimal.Of(i));
             FactorialCache[i] = result;
         }
     }
@@ -51,10 +42,10 @@ public static class BigDecimalMath
     /// <summary>Creates a BigDecimal from a string with a MathContext, optimized for large strings.</summary>
     public static BigDecimal ToBigDecimal(this string value, MathContext mathContext)
     {
-        int len = value.Length;
+        var len = value.Length;
         if (len < 600)
-            return new BigDecimal(value, mathContext);
-        int splitLength = len / (len >= 10000 ? 8 : 5);
+            return new (value, mathContext);
+        var splitLength = len / (len >= 10000 ? 8 : 5);
         return ToBigDecimal(value, mathContext, splitLength);
     }
 
@@ -176,9 +167,7 @@ public static class BigDecimalMath
             var right = ToBigDecimalRecursive(chars, offset + mid, length - mid, scale, splitLength);
             return left.Add(right);
         }
-        if (length == 0)
-            return BigDecimal.Zero;
-        return new BigDecimal(chars.Substring(offset, length)).MovePointRight(scale);
+        return length == 0 ? BigDecimal.Zero : new BigDecimal(chars.Substring(offset, length)).MovePointRight(scale);
     }
 
     /// <summary>Returns whether the specified value can be represented as an int.</summary>
@@ -198,8 +187,8 @@ public static class BigDecimalMath
     /// <summary>Returns whether the specified value can be represented as a double (without overflow).</summary>
     public static bool IsDoubleValue(this BigDecimal value)
     {
-        if (value.CompareTo(DoubleMaxValue) > 0) return false;
-        if (value.CompareTo(DoubleMaxValue.Negate()) < 0) return false;
+        if (value.CompareTo(BigDecimal.DoubleMaxValue) > 0) return false;
+        if (value.CompareTo(BigDecimal.DoubleMaxValue.Negate()) < 0) return false;
         return true;
     }
 
@@ -271,10 +260,10 @@ public static class BigDecimalMath
         while (n1 <= n2)
         {
             if (accu <= limit) accu *= n1;
-            else { result = result.Multiply(BigDecimal.ValueOf(accu)); accu = n1; }
+            else { result = result.Multiply(BigDecimal.Of(accu)); accu = n1; }
             n1++;
         }
-        return result.Multiply(BigDecimal.ValueOf(accu));
+        return result.Multiply(BigDecimal.Of(accu));
     }
 
     private static BigDecimal FactorialRecursion(int n1, int n2)
@@ -295,16 +284,16 @@ public static class BigDecimalMath
         MathContext mc = new(mathContext.Precision << 1, mathContext.RoundingMode);
         var a = mathContext.Precision * 13 / 10;
         var constants = GetSpougeFactorialConstants(a);
-        var bigA = BigDecimal.ValueOf(a);
+        var bigA = BigDecimal.Of(a);
 
         var factor = constants[0];
         for (int k = 1; k < a; k++)
         {
-            var bigK = BigDecimal.ValueOf(k);
+            var bigK = BigDecimal.Of(k);
             factor = factor.Add(constants[k].Divide(x.Add(bigK), mc));
         }
 
-        var result = Pow(x.Add(bigA), x.Add(BigDecimal.ValueOf(0.5)), mc);
+        var result = Pow(x.Add(bigA), x.Add(BigDecimal.Of(0.5)), mc);
         result = result.Multiply(Exp(x.Negate().Subtract(bigA), mc));
         result = result.Multiply(factor);
         return Round(result, mathContext);
@@ -318,15 +307,15 @@ public static class BigDecimalMath
             {
                 constants = [with(a)];
                 MathContext mc = new(a * 15 / 10);
-                var c0 = Sqrt(Pi(mc).Multiply(Two, mc), mc);
+                var c0 = Sqrt(Pi(mc).Multiply(BigDecimal.Two, mc), mc);
                 constants.Add(c0);
                 bool negative = false;
                 for (int k = 1; k < a; k++)
                 {
-                    var bigK = BigDecimal.ValueOf(k);
+                    var bigK = BigDecimal.Of(k);
                     long deltaAK = (long)a - k;
-                    var ck = Pow(BigDecimal.ValueOf(deltaAK), bigK.Subtract(OneHalf), mc);
-                    ck = ck.Multiply(Exp(BigDecimal.ValueOf(deltaAK), mc), mc);
+                    var ck = Pow(BigDecimal.Of(deltaAK), bigK.Subtract(BigDecimal.OneHalf), mc);
+                    ck = ck.Multiply(Exp(BigDecimal.Of(deltaAK), mc), mc);
                     ck = ck.Divide(Factorial(k - 1), mc);
                     if (negative) ck = ck.Negate();
                     constants.Add(ck);
@@ -343,11 +332,9 @@ public static class BigDecimalMath
         => Factorial(x.Subtract(BigDecimal.One), mathContext);
 
     /// <summary>Calculates the Bernoulli number for the specified index.</summary>
-    public static BigDecimal Bernoulli(this int n, MathContext mathContext)
-    {
-        if (n < 0) throw new ArithmeticException("Illegal bernoulli(n) for n < 0: n = " + n);
-        return BigRational.Bernoulli(n).ToBigDecimal(mathContext);
-    }
+    public static BigDecimal Bernoulli(this int n, MathContext mathContext) => n < 0
+            ? throw new ArithmeticException("Illegal bernoulli(n) for n < 0: n = " + n)
+            : BigRational.Bernoulli(n).ToBigDecimal(mathContext);
 
     /// <summary>Calculates x to the power of y (x^y).</summary>
     public static BigDecimal Pow(this BigDecimal x, BigDecimal y, MathContext mathContext)
@@ -408,12 +395,12 @@ public static class BigDecimalMath
         var result = BigDecimal.One;
         while (integerY.Sign > 0)
         {
-            var halfY = integerY.Divide(Two, mc);
+            var halfY = integerY.Divide(BigDecimal.Two, mc);
             if (FractionalPart(halfY).Sign != 0)
             {
                 result = result.Multiply(x, mc);
                 integerY = integerY.Subtract(BigDecimal.One);
-                halfY = integerY.Divide(Two, mc);
+                halfY = integerY.Divide(BigDecimal.Two, mc);
             }
             if (halfY.Sign > 0) x = x.Multiply(x, mc);
             integerY = halfY;
@@ -438,12 +425,12 @@ public static class BigDecimalMath
         int adaptivePrecision;
         if (IsDoubleValue(x))
         {
-            result = BigDecimal.ValueOf(System.Math.Sqrt(x.ToDouble()));
+            result = BigDecimal.Of(System.Math.Sqrt(x.ToDouble()));
             adaptivePrecision = ExpectedInitialPrecision;
         }
         else
         {
-            result = x.Multiply(OneHalf, mathContext);
+            result = x.Multiply(BigDecimal.OneHalf, mathContext);
             adaptivePrecision = 1;
         }
 
@@ -459,7 +446,7 @@ public static class BigDecimalMath
                 adaptivePrecision <<= 1;
                 if (adaptivePrecision > maxPrecision) adaptivePrecision = maxPrecision;
                 MathContext mc = new(adaptivePrecision, mathContext.RoundingMode);
-                result = x.Divide(result, mc).Add(last).Multiply(OneHalf, mc);
+                result = x.Divide(result, mc).Add(last).Multiply(BigDecimal.OneHalf, mc);
             }
             while (adaptivePrecision < maxPrecision || result.Subtract(last).Abs().CompareTo(acceptableError) > 0);
         }
@@ -479,7 +466,7 @@ public static class BigDecimalMath
         {
             double initialResult = System.Math.Pow(x.ToDouble(), 1.0 / n.ToDouble());
             if (double.IsFinite(initialResult))
-                return RootUsingNewtonRaphson(x, n, BigDecimal.ValueOf(initialResult), mathContext);
+                return RootUsingNewtonRaphson(x, n, BigDecimal.Of(initialResult), mathContext);
         }
 
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
@@ -561,12 +548,12 @@ public static class BigDecimalMath
         var doubleX = x.ToDouble();
         if (doubleX > 0.0 && IsDoubleValue(x))
         {
-            result = BigDecimal.ValueOf(System.Math.Log(doubleX));
+            result = BigDecimal.Of(System.Math.Log(doubleX));
             adaptivePrecision = ExpectedInitialPrecision;
         }
         else
         {
-            result = x.Divide(Two, mathContext);
+            result = x.Divide(BigDecimal.Two, mathContext);
             adaptivePrecision = 1;
         }
 
@@ -577,7 +564,7 @@ public static class BigDecimalMath
             if (adaptivePrecision > maxPrecision) adaptivePrecision = maxPrecision;
             MathContext mc = new(adaptivePrecision, mathContext.RoundingMode);
             var expY = Exp(result, mc);
-            step = Two.Multiply(x.Subtract(expY)).Divide(x.Add(expY), mc);
+            step = BigDecimal.Two.Multiply(x.Subtract(expY)).Divide(x.Add(expY), mc);
             result = result.Add(step);
         }
         while (adaptivePrecision < maxPrecision || step.Abs().CompareTo(acceptableError) > 0);
@@ -593,7 +580,7 @@ public static class BigDecimalMath
         var mantissa = Mantissa(x);
         var result = LogUsingTwoThree(mantissa, mc);
         if (exponent != 0)
-            result = result.Add(BigDecimal.ValueOf(exponent).Multiply(LogTen(mcDouble), mc));
+            result = result.Add(BigDecimal.Of(exponent).Multiply(LogTen(mcDouble), mc));
         return result;
     }
 
@@ -639,24 +626,24 @@ public static class BigDecimalMath
 
         if (factorOfTwo > 0)
         {
-            correctedX = correctedX.Divide(BigDecimal.ValueOf(powerOfTwo), mc);
-            result = result.Add(LogTwo(mcDouble).Multiply(BigDecimal.ValueOf(factorOfTwo), mc));
+            correctedX = correctedX.Divide(BigDecimal.Of(powerOfTwo), mc);
+            result = result.Add(LogTwo(mcDouble).Multiply(BigDecimal.Of(factorOfTwo), mc));
         }
         else if (factorOfTwo < 0)
         {
-            correctedX = correctedX.Multiply(BigDecimal.ValueOf(powerOfTwo), mc);
-            result = result.Subtract(LogTwo(mcDouble).Multiply(BigDecimal.ValueOf(-factorOfTwo), mc));
+            correctedX = correctedX.Multiply(BigDecimal.Of(powerOfTwo), mc);
+            result = result.Subtract(LogTwo(mcDouble).Multiply(BigDecimal.Of(-factorOfTwo), mc));
         }
 
         if (factorOfThree > 0)
         {
-            correctedX = correctedX.Divide(BigDecimal.ValueOf(powerOfThree), mc);
-            result = result.Add(LogThree(mcDouble).Multiply(BigDecimal.ValueOf(factorOfThree), mc));
+            correctedX = correctedX.Divide(BigDecimal.Of(powerOfThree), mc);
+            result = result.Add(LogThree(mcDouble).Multiply(BigDecimal.Of(factorOfThree), mc));
         }
         else if (factorOfThree < 0)
         {
-            correctedX = correctedX.Multiply(BigDecimal.ValueOf(powerOfThree), mc);
-            result = result.Subtract(LogThree(mcDouble).Multiply(BigDecimal.ValueOf(-factorOfThree), mc));
+            correctedX = correctedX.Multiply(BigDecimal.Of(powerOfThree), mc);
+            result = result.Subtract(LogThree(mcDouble).Multiply(BigDecimal.Of(-factorOfThree), mc));
         }
 
         if (x.Equals(correctedX))
@@ -683,14 +670,14 @@ public static class BigDecimalMath
         }
         return Round(result, mathContext);
     }
-
+    private static BigDecimal value24 = BigDecimal.Of(24);
+    private static BigDecimal value640320 = BigDecimal.Of(640320);
+    private static BigDecimal value13591409 = BigDecimal.Of(13591409);
+    private static BigDecimal value545140134 = BigDecimal.Of(545140134);
     private static BigDecimal PiChudnovski(MathContext mathContext)
     {
         MathContext mc = new(mathContext.Precision + 10, mathContext.RoundingMode);
-        var value24 = BigDecimal.ValueOf(24);
-        var value640320 = BigDecimal.ValueOf(640320);
-        var value13591409 = BigDecimal.ValueOf(13591409);
-        var value545140134 = BigDecimal.ValueOf(545140134);
+
         var valueDivisor = value640320.Pow(3).Divide(value24, mc);
 
         var sumA = BigDecimal.One;
@@ -703,12 +690,12 @@ public static class BigDecimalMath
         long iterationCount = (mc.Precision + 13) / 14;
         for (long k = 1; k <= iterationCount; k++)
         {
-            var valueK = BigDecimal.ValueOf(k);
+            var valueK = BigDecimal.Of(k);
             dividendTerm1 += -6;
             dividendTerm2 += 2;
             dividendTerm3 += 6;
-            var dividend = BigDecimal.ValueOf(dividendTerm1).Multiply(BigDecimal.ValueOf(dividendTerm2)).Multiply(BigDecimal.ValueOf(dividendTerm3));
-            var kPower3 = BigDecimal.ValueOf(k).Pow(3);
+            var dividend = BigDecimal.Of(dividendTerm1).Multiply(BigDecimal.Of(dividendTerm2)).Multiply(BigDecimal.Of(dividendTerm3));
+            var kPower3 = BigDecimal.Of(k).Pow(3);
             var divisor = kPower3.Multiply(valueDivisor, mc);
             a = a.Multiply(dividend).Divide(divisor, mc);
             var b = valueK.Multiply(a, mc);
@@ -716,8 +703,8 @@ public static class BigDecimalMath
             sumB = sumB.Add(b);
         }
 
-        var value426880 = BigDecimal.ValueOf(426880);
-        var value10005 = BigDecimal.ValueOf(10005);
+        var value426880 = BigDecimal.Of(426880);
+        var value10005 = BigDecimal.Of(10005);
         var factor = value426880.Multiply(Sqrt(value10005, mc));
         var pi = factor.Divide(value13591409.Multiply(sumA, mc).Add(value545140134.Multiply(sumB, mc)), mc);
         return Round(pi, mathContext);
@@ -766,7 +753,7 @@ public static class BigDecimalMath
                 result = _log2Cache.Value;
             else
             {
-                _log2Cache = LogUsingNewton(Two, mathContext);
+                _log2Cache = LogUsingNewton(BigDecimal.Two, mathContext);
                 return _log2Cache.Value;
             }
         }
@@ -782,7 +769,7 @@ public static class BigDecimalMath
                 result = _log3Cache.Value;
             else
             {
-                return (_log3Cache = LogUsingNewton(Three, mathContext)).Value;
+                return (_log3Cache = LogUsingNewton(BigDecimal.Three, mathContext)).Value;
             }
         }
         return Round(result, mathContext);
@@ -812,7 +799,7 @@ public static class BigDecimalMath
     private static BigDecimal ExpTaylor(BigDecimal x, MathContext mathContext)
     {
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        x = x.Divide(BigDecimal.ValueOf(256), mc);
+        x = x.Divide(BigDecimal.Of(256), mc);
         var result = ExpCalculator.Instance.Calculate(x, mc);
         result = Pow(result, (long)256, mc);
         return Round(result, mathContext);
@@ -823,10 +810,10 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        if (x.Abs().CompareTo(RoughlyTwoPi) > 0)
+        if (x.Abs().CompareTo(BigDecimal.RoughlyTwoPi) > 0)
         {
             MathContext mc2 = new(mc.Precision + 4, mathContext.RoundingMode);
-            var twoPi = Two.Multiply(Pi(mc2));
+            var twoPi = BigDecimal.Two.Multiply(Pi(mc2));
             x = x.Remainder(twoPi);
         }
         var result = SinCalculator.Instance.Calculate(x, mc);
@@ -838,11 +825,11 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         if (x.CompareTo(BigDecimal.One) > 0) throw new ArithmeticException("Illegal asin(x) for x > 1: x = " + x);
-        if (x.CompareTo(MinusOne) < 0) throw new ArithmeticException("Illegal asin(x) for x < -1: x = " + x);
+        if (x.CompareTo(BigDecimal.MinusOne) < 0) throw new ArithmeticException("Illegal asin(x) for x < -1: x = " + x);
         if (x.Sign == -1) return Asin(x.Negate(), mathContext).Negate();
 
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        if (x.CompareTo(BigDecimal.ValueOf(0.707107)) >= 0)
+        if (x.CompareTo(BigDecimal.Of(0.707107)) >= 0)
         {
             var xTransformed = Sqrt(BigDecimal.One.Subtract(x.Multiply(x)), mc);
             return Acos(xTransformed, mathContext);
@@ -856,10 +843,10 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        if (x.Abs().CompareTo(RoughlyTwoPi) > 0)
+        if (x.Abs().CompareTo(BigDecimal.RoughlyTwoPi) > 0)
         {
             MathContext mc2 = new(mc.Precision + 4, mathContext.RoundingMode);
-            var twoPi = Two.Multiply(Pi(mc2), mc2);
+            var twoPi = BigDecimal.Two.Multiply(Pi(mc2), mc2);
             x = x.Remainder(twoPi);
         }
         var result = CosCalculator.Instance.Calculate(x, mc);
@@ -871,9 +858,9 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         if (x.CompareTo(BigDecimal.One) > 0) throw new ArithmeticException("Illegal acos(x) for x > 1: x = " + x);
-        if (x.CompareTo(MinusOne) < 0) throw new ArithmeticException("Illegal acos(x) for x < -1: x = " + x);
+        if (x.CompareTo(BigDecimal.MinusOne) < 0) throw new ArithmeticException("Illegal acos(x) for x < -1: x = " + x);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        var result = Pi(mc).Divide(Two, mc).Subtract(Asin(x, mc));
+        var result = Pi(mc).Divide(BigDecimal.Two, mc).Subtract(Asin(x, mc));
         return Round(result, mathContext);
     }
 
@@ -910,8 +897,8 @@ public static class BigDecimalMath
             if (y.Sign < 0) return Atan(y.Divide(x, mc), mc).Subtract(Pi(mc), mathContext);
             return Pi(mathContext);
         }
-        if (y.Sign > 0) return Pi(mc).Divide(Two, mathContext);
-        if (y.Sign < 0) return Pi(mc).Divide(Two, mathContext).Negate();
+        if (y.Sign > 0) return Pi(mc).Divide(BigDecimal.Two, mathContext);
+        if (y.Sign < 0) return Pi(mc).Divide(BigDecimal.Two, mathContext).Negate();
         throw new ArithmeticException("Illegal atan2(y, x) for x = 0; y = 0");
     }
 
@@ -930,7 +917,7 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 4, mathContext.RoundingMode);
-        var result = Pi(mc).Divide(Two, mc).Subtract(Atan(x, mc));
+        var result = Pi(mc).Divide(BigDecimal.Two, mc).Subtract(Atan(x, mc));
         return Round(result, mathContext);
     }
 
@@ -992,10 +979,10 @@ public static class BigDecimalMath
     public static BigDecimal Atanh(this BigDecimal x, MathContext mathContext)
     {
         if (x.CompareTo(BigDecimal.One) >= 0) throw new ArithmeticException("Illegal atanh(x) for x >= 1: x = " + x);
-        if (x.CompareTo(MinusOne) <= 0) throw new ArithmeticException("Illegal atanh(x) for x <= -1: x = " + x);
+        if (x.CompareTo(BigDecimal.MinusOne) <= 0) throw new ArithmeticException("Illegal atanh(x) for x <= -1: x = " + x);
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        var result = Log(BigDecimal.One.Add(x).Divide(BigDecimal.One.Subtract(x), mc), mc).Multiply(OneHalf);
+        var result = Log(BigDecimal.One.Add(x).Divide(BigDecimal.One.Subtract(x), mc), mc).Multiply(BigDecimal.OneHalf);
         return Round(result, mathContext);
     }
 
@@ -1004,7 +991,7 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        var result = Log(x.Add(BigDecimal.One).Divide(x.Subtract(BigDecimal.One), mc), mc).Multiply(OneHalf);
+        var result = Log(x.Add(BigDecimal.One).Divide(x.Subtract(BigDecimal.One), mc), mc).Multiply(BigDecimal.OneHalf);
         return Round(result, mathContext);
     }
 
@@ -1013,7 +1000,7 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        var result = x.Multiply(OneHundredEighty.Divide(Pi(mc), mc), mc);
+        var result = x.Multiply(BigDecimal.OneHundredEighty.Divide(Pi(mc), mc), mc);
         return Round(result, mathContext);
     }
 
@@ -1022,7 +1009,7 @@ public static class BigDecimalMath
     {
         CheckMathContext(mathContext);
         MathContext mc = new(mathContext.Precision + 6, mathContext.RoundingMode);
-        var result = x.Multiply(Pi(mc).Divide(OneHundredEighty, mc), mc);
+        var result = x.Multiply(Pi(mc).Divide(BigDecimal.OneHundredEighty, mc), mc);
         return Round(result, mathContext);
     }
 

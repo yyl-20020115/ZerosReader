@@ -26,9 +26,7 @@ public sealed class MathContext : IEquatable<MathContext>
     public RoundingMode RoundingMode { get; }
 
     /// <summary>Creates a MathContext with the specified precision and HALF_UP rounding.</summary>
-    public MathContext(int precision) : this(precision, RoundingMode.HalfUp)
-    {
-    }
+    public MathContext(int precision) : this(precision, RoundingMode.HalfUp) { }
 
     /// <summary>Creates a MathContext with the specified precision and rounding mode.</summary>
     public MathContext(int precision, RoundingMode roundingMode)

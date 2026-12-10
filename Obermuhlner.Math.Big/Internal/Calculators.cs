@@ -8,17 +8,10 @@ internal class ExpCalculator : SeriesCalculator
     private int _n;
     private BigRational _oneOverFactorialOfN = BigRational.One;
 
-    private ExpCalculator()
-    {
-    }
-
+    private ExpCalculator() { }
     protected override BigRational GetCurrentFactor() => _oneOverFactorialOfN;
 
-    protected override void CalculateNextFactor()
-    {
-        _n++;
-        _oneOverFactorialOfN = _oneOverFactorialOfN.Divide(_n);
-    }
+    protected override void CalculateNextFactor() => _oneOverFactorialOfN = _oneOverFactorialOfN.Divide(++_n);
 
     protected override IPowerIterator CreatePowerIterator(BigDecimal x, MathContext mathContext)
         => new PowerNIterator(x, mathContext);
@@ -33,9 +26,7 @@ internal class SinCalculator : SeriesCalculator
     private bool _negative;
     private BigRational _factorial2nPlus1 = BigRational.One;
 
-    private SinCalculator() : base(true)
-    {
-    }
+    private SinCalculator() : base(true) { }
 
     protected override BigRational GetCurrentFactor()
     {
@@ -64,13 +55,11 @@ internal class CosCalculator : SeriesCalculator
     private bool _negative;
     private BigRational _factorial2n = BigRational.One;
 
-    private CosCalculator() : base(true)
-    {
-    }
+    private CosCalculator() : base(true) { }
 
     protected override BigRational GetCurrentFactor()
     {
-        BigRational factor = _factorial2n.Reciprocal();
+        var factor = _factorial2n.Reciprocal();
         return _negative ? factor.Negate() : factor;
     }
 
@@ -95,9 +84,7 @@ internal class AsinCalculator : SeriesCalculator
     private BigRational _factorialN = BigRational.One;
     private BigRational _fourPowerN = BigRational.One;
 
-    private AsinCalculator()
-    {
-    }
+    private AsinCalculator() { }
 
     protected override BigRational GetCurrentFactor()
         => _factorial2n.Divide(_fourPowerN.Multiply(_factorialN).Multiply(_factorialN).Multiply(2 * _n + 1));
@@ -121,11 +108,9 @@ internal class AtanhCalculator : SeriesCalculator
 
     private int _n;
 
-    private AtanhCalculator() : base(true)
-    {
-    }
+    private AtanhCalculator() : base(true) { }
 
-    protected override BigRational GetCurrentFactor() => BigRational.ValueOf(1, 2 * _n + 1);
+    protected override BigRational GetCurrentFactor() => BigRational.Of(1, 2 * _n + 1);
 
     protected override void CalculateNextFactor() => _n++;
 
@@ -141,10 +126,7 @@ internal class SinhCalculator : SeriesCalculator
     private int _n;
     private BigRational _factorial2nPlus1 = BigRational.One;
 
-    private SinhCalculator() : base(true)
-    {
-    }
-
+    private SinhCalculator() : base(true) { }
     protected override BigRational GetCurrentFactor() => _factorial2nPlus1.Reciprocal();
 
     protected override void CalculateNextFactor()
@@ -166,10 +148,7 @@ internal class CoshCalculator : SeriesCalculator
     private int _n;
     private BigRational _factorial2n = BigRational.One;
 
-    private CoshCalculator() : base(true)
-    {
-    }
-
+    private CoshCalculator() : base(true) { }
     protected override BigRational GetCurrentFactor() => _factorial2n.Reciprocal();
 
     protected override void CalculateNextFactor()

@@ -173,7 +173,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         if (x.IsSpecial)
             return x.Add(this);
         var c = Max(_context, x._context);
-        return c.ValueOf(value.Add(x.value, c.mathContext));
+        return c.Of(value.Add(x.value, c.mathContext));
     }
 
     /**
@@ -185,7 +185,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#add(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Add(BigDecimal x) => Add(_context.ValueOf(x));
+    public virtual BigFloat Add(BigDecimal x) => Add(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this + x</code>.
@@ -196,7 +196,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#add(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Add(int x) => Add(_context.ValueOf(x));
+    public virtual BigFloat Add(int x) => Add(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this + x</code>.
@@ -207,7 +207,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#add(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Add(long x) => Add(_context.ValueOf(x));
+    public virtual BigFloat Add(long x) => Add(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this + x</code>.
@@ -218,7 +218,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#add(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Add(double x) => Add(_context.ValueOf(x));
+    public virtual BigFloat Add(double x) => Add(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this - x</code>.
@@ -236,7 +236,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         if (x.IsSpecial)
             return Negate(x).Add(this);
         var c = Max(_context, x._context);
-        return c.ValueOf(value.Subtract(x.value, c.mathContext));
+        return c.Of(value.Subtract(x.value, c.mathContext));
     }
 
     /**
@@ -248,7 +248,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#subtract(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Subtract(BigDecimal x) => Subtract(_context.ValueOf(x));
+    public virtual BigFloat Subtract(BigDecimal x) => Subtract(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this - x</code>.
@@ -259,7 +259,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#subtract(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Subtract(int x) => Subtract(_context.ValueOf(x));
+    public virtual BigFloat Subtract(int x) => Subtract(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this - x</code>.
@@ -270,7 +270,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#subtract(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Subtract(long x) => Subtract(_context.ValueOf(x));
+    public virtual BigFloat Subtract(long x) => Subtract(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this - x</code>.
@@ -281,7 +281,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#subtract(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Subtract(double x) => Subtract(_context.ValueOf(x));
+    public virtual BigFloat Subtract(double x) => Subtract(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this * x</code>.
@@ -299,7 +299,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         if (x.IsSpecial)
             return x.Multiply(this);
         var c = Max(_context, x._context);
-        return c.ValueOf(value.Multiply(x.value, c.mathContext));
+        return c.Of(value.Multiply(x.value, c.mathContext));
     }
 
     /**
@@ -311,7 +311,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#multiply(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Multiply(BigDecimal x) => Multiply(_context.ValueOf(x));
+    public virtual BigFloat Multiply(BigDecimal x) => Multiply(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this * x</code>.
@@ -322,7 +322,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#multiply(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Multiply(int x) => Multiply(_context.ValueOf(x));
+    public virtual BigFloat Multiply(int x) => Multiply(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this * x</code>.
@@ -333,7 +333,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#multiply(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Multiply(long x) => Multiply(_context.ValueOf(x));
+    public virtual BigFloat Multiply(long x) => Multiply(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this * x</code>.
@@ -344,7 +344,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#multiply(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Multiply(double x) => Multiply(_context.ValueOf(x));
+    public virtual BigFloat Multiply(double x) => Multiply(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this / x</code>.
@@ -362,11 +362,11 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     {
         if (x.IsSpecial)
         {
-            return x == NaN ? NaN : _context.ValueOf(0);
+            return x == NaN ? NaN : _context.Of(0);
         }
         else if (this.IsZero && !x.IsZero)
         {
-            return _context.ValueOf(0);
+            return _context.Of(0);
         }
         else if (x.IsZero)
         {
@@ -374,7 +374,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         }
 
         var c = Max(_context, x._context);
-        return c.ValueOf(value.Divide(x.value, c.mathContext));
+        return c.Of(value.Divide(x.value, c.mathContext));
     }
 
     /**
@@ -386,7 +386,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#divide(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Divide(BigDecimal x) => Divide(_context.ValueOf(x));
+    public virtual BigFloat Divide(BigDecimal x) => Divide(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this / x</code>.
@@ -397,7 +397,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#divide(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Divide(int x) => Divide(_context.ValueOf(x));
+    public virtual BigFloat Divide(int x) => Divide(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this / x</code>.
@@ -408,7 +408,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#divide(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Divide(long x) => Divide(_context.ValueOf(x));
+    public virtual BigFloat Divide(long x) => Divide(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this / x</code>.
@@ -419,7 +419,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#divide(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Divide(double x) => Divide(_context.ValueOf(x));
+    public virtual BigFloat Divide(double x) => Divide(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is the remainder when dividing <code>this</code> by <code>x</code>.
@@ -440,7 +440,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         }
         else if (this.IsZero && !x.IsZero)
         {
-            return _context.ValueOf(0);
+            return _context.Of(0);
         }
         else if (x.IsZero)
         {
@@ -448,7 +448,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         }
 
         var c = Max(_context, x._context);
-        return c.ValueOf(value.Remainder(x.value));
+        return c.Of(value.Remainder(x.value));
     }
 
     /**
@@ -460,7 +460,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#remainder(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Remainder(BigDecimal x) => Remainder(_context.ValueOf(x));
+    public virtual BigFloat Remainder(BigDecimal x) => Remainder(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is the remainder when dividing <code>this</code> by <code>x</code>.
@@ -471,7 +471,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#remainder(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Remainder(int x) => Remainder(_context.ValueOf(x));
+    public virtual BigFloat Remainder(int x) => Remainder(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is the remainder when dividing <code>this</code> by <code>x</code>.
@@ -482,7 +482,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#remainder(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Remainder(long x) => Remainder(_context.ValueOf(x));
+    public virtual BigFloat Remainder(long x) => Remainder(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is the remainder when dividing <code>this</code> by <code>x</code>.
@@ -493,7 +493,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#remainder(BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Remainder(double x) => Remainder(_context.ValueOf(x));
+    public virtual BigFloat Remainder(double x) => Remainder(_context.Of(x));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this</code> to the power of <code>y</code>.
@@ -523,13 +523,13 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
             }
 			else
 			{
-                return y == NEGATIVE_INFINITY ? _context.ZERO : y;
+                return y == NEGATIVE_INFINITY ? _context.Zero : y;
             }
         }
         if (this.IsZero && y.IsNegative) return POSITIVE_INFINITY;
 
         var c = Max(_context, y._context);
-        return c.ValueOf(BigDecimalMath.Pow(this.value, y.value, c.mathContext));
+        return c.Of(BigDecimalMath.Pow(this.value, y.value, c.mathContext));
     }
 
     /**
@@ -541,7 +541,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#pow(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Pow(BigDecimal y) => Pow(_context.ValueOf(y));
+    public virtual BigFloat Pow(BigDecimal y) => Pow(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this</code> to the power of <code>y</code>.
@@ -552,7 +552,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#pow(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Pow(int y) => Pow(_context.ValueOf(y));
+    public virtual BigFloat Pow(int y) => Pow(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this</code> to the power of <code>y</code>.
@@ -563,7 +563,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#pow(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Pow(long y) => Pow(_context.ValueOf(y));
+    public virtual BigFloat Pow(long y) => Pow(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>this</code> to the power of <code>y</code>.
@@ -574,7 +574,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#pow(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Pow(double y) => Pow(_context.ValueOf(y));
+    public virtual BigFloat Pow(double y) => Pow(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is the <code>y</code>th root of <code>this</code>.
@@ -592,7 +592,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         if (y.IsSpecial)
             return y;
         var c = Max(_context, y._context);
-        return c.ValueOf(BigDecimalMath.Root(this.value, y.value, c.mathContext));
+        return c.Of(BigDecimalMath.Root(this.value, y.value, c.mathContext));
     }
 
     /**
@@ -604,7 +604,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Root(BigDecimal y) => Root(_context.ValueOf(y));
+    public virtual BigFloat Root(BigDecimal y) => Root(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is the <code>y</code>th root of <code>this</code>.
@@ -615,7 +615,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Root(int y) => Root(_context.ValueOf(y));
+    public virtual BigFloat Root(int y) => Root(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is the <code>y</code>th root of <code>this</code>.
@@ -626,7 +626,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Root(long y) => Root(_context.ValueOf(y));
+    public virtual BigFloat Root(long y) => Root(_context.Of(y));
 
     /**
 	 * Returns the {@link BigFloat} that is the <code>y</code>th root of <code>this</code>.
@@ -637,7 +637,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#root(BigDecimal, BigDecimal, MathContext)
 	 */
-    public virtual BigFloat Root(double y) => Root(_context.ValueOf(y));
+    public virtual BigFloat Root(double y) => Root(_context.Of(y));
 
     public override int GetHashCode() => value.StripTrailingZeros().GetHashCode();
 
@@ -764,7 +764,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see #getExponent()
 	 * @see BigDecimalMath#mantissa(BigDecimal)
 	 */
-    public virtual BigFloat Mantissa => _context.ValueOf(BigDecimalMath.Mantissa(value));
+    public virtual BigFloat Mantissa => _context.Of(BigDecimalMath.Mantissa(value));
 
     /**
 	 * Returns the exponent of <code>this</code> value written as <em>mantissa * 10<sup>exponent</sup></em>.
@@ -776,7 +776,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see #getMantissa()
 	 * @see BigDecimalMath#exponent(BigDecimal)
 	 */
-    public virtual BigFloat Exponent => _context.ValueOf(BigDecimalMath.Exponent(value));
+    public virtual BigFloat Exponent => _context.Of(BigDecimalMath.Exponent(value));
 
     /**
 	 * Returns the integral part of <code>this</code> value (left of the decimal point).
@@ -786,7 +786,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see #getFractionalPart()
 	 * @see BigDecimalMath#fractionalPart(BigDecimal)
 	 */
-    public virtual BigFloat IntegralPart => _context.ValueOf(BigDecimalMath.IntegralPart(value));
+    public virtual BigFloat IntegralPart => _context.Of(BigDecimalMath.IntegralPart(value));
 
     /**
 	 * Returns the fractional part of <code>this</code> value (right of the decimal point).
@@ -796,7 +796,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see #getIntegralPart()
 	 * @see BigDecimalMath#fractionalPart(BigDecimal)
 	 */
-    public virtual BigFloat FractionalPart => _context.ValueOf(BigDecimalMath.FractionalPart(value));
+    public virtual BigFloat FractionalPart => _context.Of(BigDecimalMath.FractionalPart(value));
 
     /**
 	 * Returns the {@link Context} of <code>this</code> value.
@@ -890,10 +890,10 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         public override BigFloat Remainder(BigFloat x) => NaN;
 
         public override BigFloat Pow(BigFloat y) => y.IsZero
-                ? y._context.ONE
+                ? y._context.One
                 : y == NaN
                     ? NaN
-                    : this.IsInfinity && y.IsNegative ? y._context.ZERO : this == NEGATIVE_INFINITY && y.IsPositive ? POSITIVE_INFINITY : this;
+                    : this.IsInfinity && y.IsNegative ? y._context.Zero : this == NEGATIVE_INFINITY && y.IsPositive ? POSITIVE_INFINITY : this;
 
         public override BigFloat Root(BigFloat y) => this;
 
@@ -966,21 +966,21 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 */
     public sealed class BigFloatContext
     {
-		public static readonly BigFloatContext DEFAULT = new(MathContext.Unlimited);
+		public static readonly BigFloatContext Default = new(MathContext.Unlimited);
 
         //private static long serialVersionUID = -5787473786808803161L;
-        public readonly BigFloat NEGATIVE_ONE;
-        public readonly BigFloat ZERO;
-        public readonly BigFloat ONE;
+        public readonly BigFloat NegativeOno;
+        public readonly BigFloat Zero;
+        public readonly BigFloat One;
 
         public readonly MathContext mathContext;
 
         public BigFloatContext(MathContext mathContext)
         {
             this.mathContext = mathContext;
-            NEGATIVE_ONE = this.ValueOf(-1);
-            ZERO = this.ValueOf(0);
-            ONE = this.ValueOf(1);
+            NegativeOno = this.Of(-1);
+            Zero = this.Of(0);
+            One = this.Of(1);
         }
 
         /**
@@ -1024,7 +1024,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(BigDecimal value) => new(value.Round(mathContext), this);
+        public BigFloat Of(BigDecimal value) => new(value.Round(mathContext), this);
 
         /**
 		 * Creates a {@link BigFloat} value with this context.
@@ -1033,7 +1033,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(int value) => new(new BigDecimal(value, mathContext), this);
+        public BigFloat Of(int value) => new(new (value, mathContext), this);
 
         /**
 		 * parse unsigned value with this logic <pre><code>value &amp; 4294967295</code></pre>
@@ -1041,12 +1041,12 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 * @param unsigned if true value will parse as unsigned integer
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(int value, bool unsigned) => !unsigned
-                ? new BigFloat(new BigDecimal(value, mathContext), this)
+        public BigFloat Of(int value, bool unsigned) => !unsigned
+                ? new BigFloat(new (value, mathContext), this)
                 : value > -1
-                    ? ValueOf(value, false)
+                    ? Of(value, false)
                     : new BigFloat(new BigDecimal(int.MaxValue)
-                        .Add(new BigDecimal(value & int.MaxValue))
+                        .Add(new (value & int.MaxValue))
                         .Add(BigDecimal.One), this);
 
         /**
@@ -1056,7 +1056,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(long value) => new (new BigDecimal(value, mathContext), this);
+        public BigFloat Of(long value) => new (new (value, mathContext), this);
 
         /**
 		 * parse unsigned value with this logic <pre><code>value &amp; 18446744073709551615</code></pre>
@@ -1064,10 +1064,10 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 * @param unsigned if true value will parse as unsigned integer
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(long value, bool unsigned) => !unsigned
+        public BigFloat Of(long value, bool unsigned) => !unsigned
                 ? new (new BigDecimal(value, mathContext), this)
                 : value > -1
-                    ? ValueOf(value, false)
+                    ? Of(value, false)
                     : new (new BigDecimal(long.MaxValue)
                         .Add(new BigDecimal(value & long.MaxValue))
                         .Add(BigDecimal.One), this);
@@ -1079,11 +1079,11 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(double value) => double.IsInfinity(value)
+        public BigFloat Of(double value) => double.IsInfinity(value)
                 ? value == double.PositiveInfinity ? POSITIVE_INFINITY : NEGATIVE_INFINITY
                 : double.IsNaN(value)
                 ? NaN
-                : new (new BigDecimal(value.ToString(System.Globalization.CultureInfo.InvariantCulture), mathContext), this);
+                : new (new (value.ToString(System.Globalization.CultureInfo.InvariantCulture), mathContext), this);
 
         /**
 		 * Creates a {@link BigFloat} value with this context.
@@ -1094,7 +1094,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @throws NumberFormatException if the value is not a valid number.
 		 */
-        public BigFloat ValueOf(string value) => new BigFloat(new BigDecimal(value, mathContext), this);
+        public BigFloat Of(string value) => new (new BigDecimal(value, mathContext), this);
 
         /**
 		 * Returns the constant pi with this context.
@@ -1103,7 +1103,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @see BigDecimalMath#pi(MathContext)
 		 */
-        public BigFloat Pi() => ValueOf(BigDecimalMath.Pi(mathContext));
+        public BigFloat Pi() => Of(BigDecimalMath.Pi(mathContext));
 
         /**
 		 * Returns the constant e with this context.
@@ -1112,7 +1112,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @see BigDecimalMath#e(MathContext)
 		 */
-        public BigFloat E() => ValueOf(BigDecimalMath.E(mathContext));
+        public BigFloat E() => Of(BigDecimalMath.E(mathContext));
 
         /**
 		 * Returns the factorial of n with this context.
@@ -1123,7 +1123,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @see BigDecimalMath#factorial(int)
 		 */
-        public BigFloat Factorial(int n) => ValueOf(BigDecimalMath.Factorial(n));
+        public BigFloat Factorial(int n) => Of(BigDecimalMath.Factorial(n));
 
         public override int GetHashCode() => mathContext.GetHashCode();
 
@@ -1144,7 +1144,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 */
     public static BigFloat Negate(BigFloat x) => x.IsSpecial
             ? x.IsInfinity ? x == POSITIVE_INFINITY ? NEGATIVE_INFINITY : POSITIVE_INFINITY : NaN
-            : x._context.ValueOf(x.value.Negate());
+            : x._context.Of(x.value.Negate());
 
     /**
 	 * Returns the {@link BigFloat} that is the <code>abs(this)</code> (absolute value).
@@ -1155,7 +1155,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimal#abs(MathContext)
 	 */
-    public static BigFloat Abs(BigFloat x) => x.IsSpecial ? x.IsInfinity ? POSITIVE_INFINITY : NaN : x._context.ValueOf(x.value.Abs());
+    public static BigFloat Abs(BigFloat x) => x.IsSpecial ? x.IsInfinity ? POSITIVE_INFINITY : NaN : x._context.Of(x.value.Abs());
 
     /**
 	 * Returns the the maximum of two {@link BigFloat} values.
@@ -1194,7 +1194,8 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @return the minimum {@link BigFloat} value
 	 */
-    public static BigFloat Min(BigFloat value1, BigFloat value2) => ((IComparable<BigFloat>)value1).CompareTo(value2) < 0 ? value1 : value2;
+    public static BigFloat Min(BigFloat value1, BigFloat value2) 
+		=> ((IComparable<BigFloat>)value1).CompareTo(value2) < 0 ? value1 : value2;
 
     /**
 	 * Returns the the minimum of n {@link BigFloat} values.
@@ -1207,7 +1208,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Min(BigFloat value1, params BigFloat[] values)
     {
         var result = value1;
-        foreach (BigFloat other in values)
+        foreach (var other in values)
         {
             result = Min(result, other);
         }
@@ -1215,7 +1216,8 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
         return result;
     }
 
-    private static BigFloat LogSpecial(BigFloat val) => val.IsNaN || val.IsNegative ? NaN : val == POSITIVE_INFINITY ? POSITIVE_INFINITY : val.IsZero ? NEGATIVE_INFINITY : NaN;
+    private static BigFloat LogSpecial(BigFloat val) 
+		=> val.IsNaN || val.IsNegative ? NaN : val == POSITIVE_INFINITY ? POSITIVE_INFINITY : val.IsZero ? NEGATIVE_INFINITY : NaN;
 
     /**
 	 * Returns the {@link BigFloat} that is <code>log(x)</code>.
@@ -1229,7 +1231,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Log(BigFloat x)
     {
         var t = LogSpecial(x);
-        return t ?? x._context.ValueOf(BigDecimalMath.Log(x.value, x._context.mathContext));
+        return t ?? x._context.Of(BigDecimalMath.Log(x.value, x._context.mathContext));
     }
 
     /**
@@ -1244,7 +1246,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Log2(BigFloat x)
     {
         var t = LogSpecial(x);
-        return t ?? x._context.ValueOf(BigDecimalMath.Log2(x.value, x._context.mathContext));
+        return t ?? x._context.Of(BigDecimalMath.Log2(x.value, x._context.mathContext));
     }
 
     /**
@@ -1259,7 +1261,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Log10(BigFloat x)
     {
         var t = LogSpecial(x);
-        return t ?? x._context.ValueOf(BigDecimalMath.Log10(x.value, x._context.mathContext));
+        return t ?? x._context.Of(BigDecimalMath.Log10(x.value, x._context.mathContext));
     }
 
     /**
@@ -1272,8 +1274,8 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see BigDecimalMath#exp(BigDecimal, MathContext)
 	 */
     public static BigFloat Exp(BigFloat x) => x.IsSpecial
-            ? x != NEGATIVE_INFINITY ? x : x._context.ZERO
-            : x._context.ValueOf(BigDecimalMath.Exp(x.value, x._context.mathContext));
+            ? x != NEGATIVE_INFINITY ? x : x._context.Zero
+            : x._context.Of(BigDecimalMath.Exp(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>sqrt(x)</code>.
@@ -1286,7 +1288,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 */
     public static BigFloat Sqrt(BigFloat x) => x.IsNaN || x.IsNegative
             ? NaN
-            : x.IsZero || x.IsInfinity ? x : x._context.ValueOf(BigDecimalMath.Sqrt(x.value, x._context.mathContext));
+            : x.IsZero || x.IsInfinity ? x : x._context.Of(BigDecimalMath.Sqrt(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>pow(x, y)</code>.
@@ -1303,7 +1305,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Pow(BigFloat x, BigFloat y)
     {
         var c = Max(x._context, y._context);
-        return c.ValueOf(BigDecimalMath.Pow(x.value, y.value, c.mathContext));
+        return c.Of(BigDecimalMath.Pow(x.value, y.value, c.mathContext));
     }
 
     /**
@@ -1321,7 +1323,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Root(BigFloat x, BigFloat y)
     {
         var c = Max(x._context, y._context);
-        return c.ValueOf(BigDecimalMath.Root(x.value, y.value, c.mathContext));
+        return c.Of(BigDecimalMath.Root(x.value, y.value, c.mathContext));
     }
 
     /**
@@ -1333,7 +1335,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#sin(BigDecimal, MathContext)
 	 */
-    public static BigFloat Sin(BigFloat x) => x.IsSpecial ? NaN : x.IsZero ? x : x._context.ValueOf(BigDecimalMath.Sin(x.value, x._context.mathContext));
+    public static BigFloat Sin(BigFloat x) => x.IsSpecial ? NaN : x.IsZero ? x : x._context.Of(BigDecimalMath.Sin(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>cos(x)</code>.
@@ -1344,7 +1346,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#cos(BigDecimal, MathContext)
 	 */
-    public static BigFloat Cos(BigFloat x) => x.IsSpecial ? NaN : x._context.ValueOf(BigDecimalMath.Cos(x.value, x._context.mathContext));
+    public static BigFloat Cos(BigFloat x) => x.IsSpecial ? NaN : x._context.Of(BigDecimalMath.Cos(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>tan(x)</code>.
@@ -1355,7 +1357,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#tan(BigDecimal, MathContext)
 	 */
-    public static BigFloat Tan(BigFloat x) => x.IsSpecial ? NaN : x.IsZero ? x : x._context.ValueOf(BigDecimalMath.Tan(x.value, x._context.mathContext));
+    public static BigFloat Tan(BigFloat x) => x.IsSpecial ? NaN : x.IsZero ? x : x._context.Of(BigDecimalMath.Tan(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>cot(x)</code>.
@@ -1366,7 +1368,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#cot(BigDecimal, MathContext)
 	 */
-    public static BigFloat Cot(BigFloat x) => x.IsSpecial ? x : x.IsZero ? POSITIVE_INFINITY : x._context.ValueOf(BigDecimalMath.Cot(x.value, x._context.mathContext));
+    public static BigFloat Cot(BigFloat x) => x.IsSpecial ? x : x.IsZero ? POSITIVE_INFINITY : x._context.Of(BigDecimalMath.Cot(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>asin(x)</code>.
@@ -1380,7 +1382,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Asin(BigFloat x) => x.IsZero
             ? x
             : x.IsNaN || (!IsRangeAbs1(x)) ? NaN :
-                x._context.ValueOf(BigDecimalMath.Asin(x.value, x._context.mathContext));
+                x._context.Of(BigDecimalMath.Asin(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>acos(x)</code>.
@@ -1392,13 +1394,13 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see BigDecimalMath#acos(BigDecimal, MathContext)
 	 */
     public static BigFloat Acos(BigFloat x) => x.IsNaN || (!IsRangeAbs1(x)) ? NaN :
-                x._context.ValueOf(BigDecimalMath.Acos(x.value, x._context.mathContext));
+                x._context.Of(BigDecimalMath.Acos(x.value, x._context.mathContext));
 
     /**
 	 * @param x a bigfloat
 	 * @return if abs(x) <= 1
 	 */
-    private static bool IsRangeAbs1(BigFloat x) => IsBetween(x._context.NEGATIVE_ONE, x._context.ONE, x);
+    private static bool IsRangeAbs1(BigFloat x) => IsBetween(x._context.NegativeOno, x._context.One, x);
 
     /**
 	 * Returns the {@link BigFloat} that is <code>atan(x)</code>.
@@ -1409,7 +1411,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#atan(BigDecimal, MathContext)
 	 */
-    public static BigFloat Atan(BigFloat x) => x.IsSpecial || x.IsZero ? x : x._context.ValueOf(BigDecimalMath.Atan(x.value, x._context.mathContext));
+    public static BigFloat Atan(BigFloat x) => x.IsSpecial || x.IsZero ? x : x._context.Of(BigDecimalMath.Atan(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>acot(x)</code>.
@@ -1420,7 +1422,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#acot(BigDecimal, MathContext)
 	 */
-    public static BigFloat Acot(BigFloat x) => x.IsSpecial ? x : x._context.ValueOf(BigDecimalMath.Acot(x.value, x._context.mathContext));
+    public static BigFloat Acot(BigFloat x) => x.IsSpecial ? x : x._context.Of(BigDecimalMath.Acot(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>sinh(x)</code>.
@@ -1431,7 +1433,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#sinh(BigDecimal, MathContext)
 	 */
-    public static BigFloat Sinh(BigFloat x) => x.IsSpecial || x.IsZero ? x : x._context.ValueOf(BigDecimalMath.Sinh(x.value, x._context.mathContext));
+    public static BigFloat Sinh(BigFloat x) => x.IsSpecial || x.IsZero ? x : x._context.Of(BigDecimalMath.Sinh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>cosh(x)</code>.
@@ -1446,7 +1448,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
             ? NaN
             : x.IsInfinity
             ? POSITIVE_INFINITY
-            : x.IsZero ? x._context.ONE : x._context.ValueOf(BigDecimalMath.Cosh(x.value, x._context.mathContext));
+            : x.IsZero ? x._context.One : x._context.Of(BigDecimalMath.Cosh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>tanh(x)</code>.
@@ -1460,8 +1462,8 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static BigFloat Tanh(BigFloat x) => x.IsNaN || x.IsZero
             ? x
             : x.IsInfinity
-            ? x == POSITIVE_INFINITY ? x._context.ONE : x._context.NEGATIVE_ONE
-            : x._context.ValueOf(BigDecimalMath.Tanh(x.value, x._context.mathContext));
+            ? x == POSITIVE_INFINITY ? x._context.One : x._context.NegativeOno
+            : x._context.Of(BigDecimalMath.Tanh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>coth(x)</code>.
@@ -1472,7 +1474,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#coth(BigDecimal, MathContext)
 	 */
-    public static BigFloat Coth(BigFloat x) => x.IsSpecial ? x : x._context.ValueOf(BigDecimalMath.Coth(x.value, x._context.mathContext));
+    public static BigFloat Coth(BigFloat x) => x.IsSpecial ? x : x._context.Of(BigDecimalMath.Coth(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>asinh(x)</code>.
@@ -1483,7 +1485,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#asinh(BigDecimal, MathContext)
 	 */
-    public static BigFloat Asinh(BigFloat x) => x.IsSpecial ? x : x._context.ValueOf(BigDecimalMath.Asinh(x.value, x._context.mathContext));
+    public static BigFloat Asinh(BigFloat x) => x.IsSpecial ? x : x._context.Of(BigDecimalMath.Asinh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>acosh(x)</code>.
@@ -1494,7 +1496,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#acosh(BigDecimal, MathContext)
 	 */
-    public static BigFloat Acosh(BigFloat x) => x._context.ValueOf(BigDecimalMath.Acosh(x.value, x._context.mathContext));
+    public static BigFloat Acosh(BigFloat x) => x._context.Of(BigDecimalMath.Acosh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>atanh(x)</code>.
@@ -1505,7 +1507,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#atanh(BigDecimal, MathContext)
 	 */
-    public static BigFloat Atanh(BigFloat x) => x.IsSpecial ? x : x._context.ValueOf(BigDecimalMath.Atanh(x.value, x._context.mathContext));
+    public static BigFloat Atanh(BigFloat x) => x.IsSpecial ? x : x._context.Of(BigDecimalMath.Atanh(x.value, x._context.mathContext));
 
     /**
 	 * Returns the {@link BigFloat} that is <code>acoth(x)</code>.
@@ -1516,7 +1518,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 *
 	 * @see BigDecimalMath#acoth(BigDecimal, MathContext)
 	 */
-    public static BigFloat Acoth(BigFloat x) => x.IsSpecial ? x : x._context.ValueOf(BigDecimalMath.Acoth(x.value, x._context.mathContext));
+    public static BigFloat Acoth(BigFloat x) => x.IsSpecial ? x : x._context.Of(BigDecimalMath.Acoth(x.value, x._context.mathContext));
 
     public static bool IsBetween(BigFloat min, BigFloat max, BigFloat value) => ((IComparable<BigFloat>)value).CompareTo(min) >= 0 && ((IComparable<BigFloat>)value).CompareTo(max) <= 0;
 
@@ -1552,10 +1554,10 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
     public static implicit operator int(BigFloat value) => value.ToInt();
     public static implicit operator long(BigFloat value) => value.ToLong();
     public static implicit operator BigDecimal(BigFloat value) => value.ToBigDecimal();
-    public static implicit operator BigFloat(long value) => new(value, BigFloatContext.DEFAULT);
-    public static implicit operator BigFloat(float value) => new(value, BigFloatContext.DEFAULT);
-    public static implicit operator BigFloat(double value) => new(value, BigFloatContext.DEFAULT);
-    public static implicit operator BigFloat(decimal value) => new(value, BigFloatContext.DEFAULT);
-    public static implicit operator BigFloat(BigDecimal value) => new(value, BigFloatContext.DEFAULT);
+    public static implicit operator BigFloat(long value) => new(value, BigFloatContext.Default);
+    public static implicit operator BigFloat(float value) => new(value, BigFloatContext.Default);
+    public static implicit operator BigFloat(double value) => new(value, BigFloatContext.Default);
+    public static implicit operator BigFloat(decimal value) => new(value, BigFloatContext.Default);
+    public static implicit operator BigFloat(BigDecimal value) => new(value, BigFloatContext.Default);
 }
 

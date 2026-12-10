@@ -14,9 +14,8 @@ namespace Obermuhlner.Math.Big;
  *
  * <p>This class is immutable and therefore inherently thread safe.</p>
  */
-public struct BigComplex(BigDecimal real, BigDecimal imaginary)
+public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
 {
-
     /**
 	 * Zero represented as complex number.
 	 */
@@ -26,7 +25,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * Real 1 represented as complex number.
 	 */
     public static readonly BigComplex One = new(BigDecimal.One, BigDecimal.Zero);
-    public static readonly BigComplex Half = new(BigDecimal.Half, BigDecimal.Zero);
+    public static readonly BigComplex OneHalf = new(BigDecimal.OneHalf, BigDecimal.Zero);
     public static readonly BigComplex Two = new(BigDecimal.Two, BigDecimal.Zero);
 
     /**
@@ -44,7 +43,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 */
     public readonly BigDecimal Imaginary = imaginary;
     public BigComplex(double real = 0.0, double imaginary = 0.0)
-        : this(BigDecimal.ValueOf(real), BigDecimal.ValueOf(imaginary))
+        : this(BigDecimal.Of(real), BigDecimal.Of(imaginary))
     {
     }
 
@@ -56,7 +55,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Add(BigComplex value) => ValueOf(
+    public readonly BigComplex Add(BigComplex value) => Of(
                 Real.Add(value.Real),
                 Imaginary.Add(value.Imaginary));
 
@@ -69,7 +68,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Add(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Add(BigComplex value, MathContext mathContext) => Of(
                 Real.Add(value.Real, mathContext),
                 Imaginary.Add(value.Imaginary, mathContext));
 
@@ -82,7 +81,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Add(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Add(BigDecimal value, MathContext mathContext) => Of(
                 Real.Add(value, mathContext),
                 Imaginary);
 
@@ -94,7 +93,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Add(BigDecimal value) => ValueOf(
+    public readonly BigComplex Add(BigDecimal value) => Of(
                 Real.Add(value),
                 Imaginary);
 
@@ -106,7 +105,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to add
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Add(double value) => Add(BigDecimal.ValueOf(value));
+    public readonly BigComplex Add(double value) => Add(BigDecimal.Of(value));
 
     /**
 	 * Calculates the subtraction of the given complex value from this complex number.
@@ -116,7 +115,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Subtract(BigComplex value) => ValueOf(
+    public readonly BigComplex Subtract(BigComplex value) => Of(
                 Real.Subtract(value.Real),
                 Imaginary.Subtract(value.Imaginary));
 
@@ -129,7 +128,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Subtract(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Subtract(BigComplex value, MathContext mathContext) => Of(
                 Real.Subtract(value.Real, mathContext),
                 Imaginary.Subtract(value.Imaginary, mathContext));
 
@@ -142,7 +141,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Subtract(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Subtract(BigDecimal value, MathContext mathContext) => Of(
                 Real.Subtract(value, mathContext),
                 Imaginary);
 
@@ -154,7 +153,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Subtract(BigDecimal value) => ValueOf(
+    public readonly BigComplex Subtract(BigDecimal value) => Of(
                 Real.Subtract(value),
                 Imaginary);
 
@@ -166,7 +165,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to subtract
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Subtract(double value) => Subtract(BigDecimal.ValueOf(value));
+    public readonly BigComplex Subtract(double value)
+		=> Subtract(BigDecimal.Of(value));
 
     /**
 	 * Calculates the multiplication of the given complex value to this complex number.
@@ -176,7 +176,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the {@link BigComplex} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Multiply(BigComplex value) => ValueOf(
+    public readonly BigComplex Multiply(BigComplex value) => Of(
                 Real.Multiply(value.Real).Subtract(Imaginary.Multiply(value.Imaginary)),
                 Real.Multiply(value.Imaginary).Add(Imaginary.Multiply(value.Real)));
 
@@ -189,7 +189,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Multiply(BigComplex value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Multiply(BigComplex value, MathContext mathContext) => Of(
                 Real.Multiply(value.Real, mathContext).Subtract(Imaginary.Multiply(value.Imaginary, mathContext), mathContext),
                 Real.Multiply(value.Imaginary, mathContext).Add(Imaginary.Multiply(value.Real, mathContext), mathContext));
 
@@ -202,7 +202,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Multiply(BigDecimal value, MathContext mathContext) => ValueOf(
+    public readonly BigComplex Multiply(BigDecimal value, MathContext mathContext) => Of(
                 Real.Multiply(value, mathContext),
                 Imaginary.Multiply(value, mathContext));
 
@@ -214,7 +214,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@link BigDecimal} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Multiply(BigDecimal value) => ValueOf(
+    public readonly BigComplex Multiply(BigDecimal value) => Of(
                 Real.Multiply(value),
                 Imaginary.Multiply(value));
 
@@ -226,7 +226,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param value the real {@code double} value to multiply
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Multiply(double value) => Multiply(BigDecimal.ValueOf(value));
+    public readonly BigComplex Multiply(double value)
+		=> Multiply(BigDecimal.Of(value));
 
     /**
 	 * Calculates this complex number divided by the given complex value using the specified {@link MathContext}.
@@ -237,7 +238,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Divide(BigComplex value, MathContext mathContext) => Multiply(value.Reciprocal(mathContext), mathContext);
+    public readonly BigComplex Divide(BigComplex value, MathContext mathContext)
+		=> Multiply(value.Reciprocal(mathContext), mathContext);
 
     /**
 	 * Calculates this complex number divided by the given real {@link BigDecimal} value using the specified {@link MathContext}.
@@ -248,8 +250,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Divide(BigDecimal value, MathContext mathContext) => ValueOf(
-                Real.Divide(value, mathContext),
+    public readonly BigComplex Divide(BigDecimal value, MathContext mathContext)
+		=> Of(Real.Divide(value, mathContext),
                 Imaginary.Divide(value, mathContext));
 
     /**
@@ -261,7 +263,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Divide(double value, MathContext mathContext) => Divide(BigDecimal.ValueOf(value), mathContext);
+    public readonly BigComplex Divide(double value, MathContext mathContext)
+		=> Divide(BigDecimal.Of(value), mathContext);
 
     /**
 	 * Calculates the reciprocal of this complex number using the specified {@link MathContext}.
@@ -274,7 +277,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public BigComplex Reciprocal(MathContext mathContext)
     {
         var scale = AbsSquare(mathContext);
-        return ValueOf(
+        return Of(
                 Real.Divide(scale, mathContext),
                 Imaginary.Negate().Divide(scale, mathContext));
     }
@@ -286,7 +289,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 *
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Conjugate() => ValueOf(Real, Imaginary.Negate());
+    public readonly BigComplex Conjugate() 
+		=> Of(Real, Imaginary.Negate());
 
     /**
 	 * Calculates the negation {@code -a - bi} of this complex number.
@@ -295,7 +299,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 *
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigComplex Negate() => ValueOf(Real.Negate(), Imaginary.Negate());
+    public readonly BigComplex Negate() 
+		=> Of(Real.Negate(), Imaginary.Negate());
 
     /**
 	 * Calculates the absolute value (also known as magnitude, length or radius) of this complex number.
@@ -308,8 +313,10 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return the calculated {@link BigComplex} result
 	 * @see #AbsSquare(MathContext)
 	 */
-    public readonly BigDecimal Abs(MathContext mathContext) => BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
-	public readonly BigDecimal Magnitude => Abs(MathContext.Unlimited);
+    public readonly BigDecimal Abs(MathContext mathContext)
+		=> BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
+	public readonly BigDecimal Magnitude 
+		=> Abs(MathContext.Unlimited);
     /**
 	 * Calculates the angle in radians (also known as argument) of this complex number.
 	 *
@@ -318,7 +325,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the calculated {@link BigComplex} result
 	 */
-    public readonly BigDecimal Angle(MathContext mathContext) => BigDecimalMath.Atan2(Imaginary, Real, mathContext);
+    public readonly BigDecimal Angle(MathContext mathContext) 
+		=> BigDecimalMath.Atan2(Imaginary, Real, mathContext);
 
     /**
 	 * Calculates the square of the absolute value of this complex number.
@@ -331,28 +339,32 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @return the calculated {@link BigComplex} result
 	 * @see #Abs(MathContext)
 	 */
-    public readonly BigDecimal AbsSquare(MathContext mathContext) => Real.Multiply(Real, mathContext).Add(Imaginary.Multiply(Imaginary, mathContext), mathContext);
+    public readonly BigDecimal AbsSquare(MathContext mathContext)
+		=> Real.Multiply(Real, mathContext).Add(Imaginary.Multiply(Imaginary, mathContext), mathContext);
 
     /**
 	 * Returns whether this complex number only has a real part (the imaginary part is 0).
 	 *
 	 * @return {@code true} if this complex number only has a real part, {@code false} if the imaginary part is not 0
 	 */
-    public readonly bool IsReal => Imaginary.Sign == 0;
+    public readonly bool IsReal 
+		=> Imaginary.Sign == 0;
 
     /**
 	 * Returns the real part of this complex number as {@link BigComplex} number.
 	 *
 	 * @return the real part as as {@link BigComplex} number
 	 */
-    public readonly BigComplex RealComplex => ValueOf(Real, BigDecimal.Zero);
+    public readonly BigComplex RealComplex 
+		=> Of(Real, BigDecimal.Zero);
 
     /**
 	 * Returns the imaginary part of this complex number as {@link BigComplex} number.
 	 *
 	 * @return the imaginary part as as {@link BigComplex} number
 	 */
-    public readonly BigComplex ImaginaryComplex => ValueOf(BigDecimal.Zero, Imaginary);
+    public readonly BigComplex ImaginaryComplex 
+		=> Of(BigDecimal.Zero, Imaginary);
 
     /**
 	 * Returns this complex nuber rounded to the specified precision.
@@ -362,9 +374,11 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the rounded {@link BigComplex} result
 	 */
-    public readonly BigComplex Round(MathContext mathContext) => ValueOf(Real.Round(mathContext), Imaginary.Round(mathContext));
+    public readonly BigComplex Round(MathContext mathContext)
+		=> Of(Real.Round(mathContext), Imaginary.Round(mathContext));
 
-    public override readonly int GetHashCode() => HashCode.Combine(Real, Imaginary);
+    public override readonly int GetHashCode() 
+		=> HashCode.Combine(Real, Imaginary);
 
     /**
 	 * {@inheritDoc}
@@ -376,7 +390,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @see #strictEquals(object)
 	 */
     public override readonly bool Equals(object? obj)
-        => (obj != null && GetType() == obj.GetType() && obj is BigComplex other && Real.CompareTo(other.Real) == 0 && Imaginary.CompareTo(other.Imaginary) == 0);
+        => (obj is not null && GetType() == obj.GetType() && obj is BigComplex other && Real.CompareTo(other.Real) == 0 && Imaginary.CompareTo(other.Imaginary) == 0);
 
     /**
 	 * Returns whether the real and imaginary parts of this complex number are strictly equal.
@@ -390,9 +404,10 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @see #equals(object)
 	 */
     public readonly bool StrictEquals(object obj)
-        =>  (obj != null && GetType() == obj.GetType() && obj is BigComplex other && Real.Equals(other.Real) && Imaginary.Equals(other.Imaginary));
+        =>  (obj is not null && GetType() == obj.GetType() && obj is BigComplex other && Real.Equals(other.Real) && Imaginary.Equals(other.Imaginary));
 
-    public override readonly string ToString() => Imaginary.Sign >= 0 ? "(" + Real + " + " + Imaginary + " i)" : "(" + Real + " - " + Imaginary.Negate() + " i)";
+    public override readonly string ToString()
+		=> Imaginary.Sign >= 0 ? "(" + Real + " + " + Imaginary + " i)" : "(" + Real + " - " + Imaginary.Negate() + " i)";
 
     /**
 	 * Returns a complex number with the specified real {@link BigDecimal} part.
@@ -400,7 +415,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param real the real {@link BigDecimal} part
 	 * @return the complex number
 	 */
-    public static BigComplex ValueOf(BigDecimal real) => ValueOf(real, BigDecimal.Zero);
+    public static BigComplex Of(BigDecimal real)
+		=> Of(real, BigDecimal.Zero);
 
     /**
 	 * Returns a complex number with the specified real {@code double} part.
@@ -408,7 +424,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param real the real {@code double} part
 	 * @return the complex number
 	 */
-    public static BigComplex ValueOf(double real) => ValueOf(BigDecimal.ValueOf(real), BigDecimal.Zero);
+    public static BigComplex Of(double real)
+		=> Of(BigDecimal.Of(real), BigDecimal.Zero);
 
     /**
 	 * Returns a complex number with the specified real and imaginary {@code double} parts.
@@ -417,9 +434,12 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param imaginary the imaginary {@code double} part
 	 * @return the complex number
 	 */
-    public static BigComplex ValueOf(double real, double imaginary) => ValueOf(BigDecimal.ValueOf(real), BigDecimal.ValueOf(imaginary));
-    public static BigComplex AsReal(double real) => ValueOf(real, 0.0);
-    public static BigComplex AsImaginary(double imaginary) => ValueOf(0.0, imaginary);
+    public static BigComplex Of(double real, double imaginary)
+		=> Of(BigDecimal.Of(real), BigDecimal.Of(imaginary));
+    public static BigComplex AsReal(double real) 
+		=> Of(real, 0.0);
+    public static BigComplex AsImaginary(double imaginary)
+		=> Of(0.0, imaginary);
 
     /**
 	 * Returns a complex number with the specified real and imaginary {@link BigDecimal} parts.
@@ -428,7 +448,7 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param imaginary the imaginary {@link BigDecimal} part
 	 * @return the complex number
 	 */
-    public static BigComplex ValueOf(BigDecimal real, BigDecimal imaginary)
+    public static BigComplex Of(BigDecimal real, BigDecimal imaginary)
     {
         if (real.Sign == 0)
         {
@@ -452,13 +472,14 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * @param mathContext the {@link MathContext} used to calculate the result
 	 * @return the complex number
 	 */
-    public static BigComplex ValueOfPolar(BigDecimal radius, BigDecimal angle, MathContext mathContext) => radius.Sign == 0
+    public static BigComplex OfPolar(BigDecimal radius, BigDecimal angle, MathContext mathContext) => radius.Sign == 0
             ? Zero
-            : ValueOf(
+            : Of(
                 radius.Multiply(BigDecimalMath.Cos(angle, mathContext), mathContext),
                 radius.Multiply(BigDecimalMath.Sin(angle, mathContext), mathContext));
 
-    public static BigComplex ValueOfPolar(double radius, double angle, MathContext mathContext) => ValueOfPolar(BigDecimal.ValueOf(radius), BigDecimal.ValueOf(angle), mathContext);
+    public static BigComplex OfPolar(double radius, double angle, MathContext mathContext)
+		=> OfPolar(BigDecimal.Of(radius), BigDecimal.Of(angle), mathContext);
 
     public static BigComplex operator +(BigComplex big, BigComplex other) => big.Add(other);
     public static BigComplex operator -(BigComplex big, BigComplex other) => big.Subtract(other);
@@ -484,12 +505,8 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public static BigComplex operator *(BigComplex big, double other) => big.Multiply(new BigComplex(other));
     public static BigComplex operator /(BigComplex big, double other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
     public static BigComplex operator -(BigComplex big) => big.Negate();
-
     public static bool operator ==(BigComplex left, BigComplex right) => left.Equals(right);
-
     public static bool operator !=(BigComplex left, BigComplex right) => !(left == right);
-
-
 	public static implicit operator BigComplex(double value) => new(value);
     public static implicit operator BigComplex(float value) => new(value);
     public static implicit operator BigComplex(int value) => new(value);
@@ -497,6 +514,4 @@ public struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public static implicit operator BigComplex(BigDecimal value) => new(value);
     public static implicit operator BigComplex(BigRational value) => new(value);
     public static implicit operator BigComplex(BigFloat value) => new(value);
-
 }
-

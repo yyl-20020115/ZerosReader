@@ -10,9 +10,7 @@ internal abstract class SeriesCalculator(bool calculateInPairs)
     private readonly bool _calculateInPairs = calculateInPairs;
     private readonly List<BigRational> _factors = [];
 
-    protected SeriesCalculator() : this(false)
-    {
-    }
+    protected SeriesCalculator() : this(false) { }
 
     public BigDecimal Calculate(BigDecimal x, MathContext mathContext)
     {
@@ -66,10 +64,7 @@ internal abstract class SeriesCalculator(bool calculateInPairs)
         }
     }
 
-    private void AddFactor(BigRational factor)
-    { 
-        _factors.Add(factor);
-    }
+    private void AddFactor(BigRational factor) => _factors.Add(factor);
 
     protected abstract BigRational GetCurrentFactor();
 

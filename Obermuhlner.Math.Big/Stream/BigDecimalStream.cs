@@ -25,11 +25,11 @@ public static class BigDecimalStream
 
     /// <summary>long overload (converted with BigDecimal.ValueOf).</summary>
     public static IEnumerable<BigDecimal> Range(long startInclusive, long endExclusive, long step, MathContext mathContext)
-        => Range(BigDecimal.ValueOf(startInclusive), BigDecimal.ValueOf(endExclusive), BigDecimal.ValueOf(step), mathContext);
+        => Range(BigDecimal.Of(startInclusive), BigDecimal.Of(endExclusive), BigDecimal.Of(step), mathContext);
 
     /// <summary>double overload (converted with BigDecimal.ValueOf).</summary>
     public static IEnumerable<BigDecimal> Range(double startInclusive, double endExclusive, double step, MathContext mathContext)
-        => Range(BigDecimal.ValueOf(startInclusive), BigDecimal.ValueOf(endExclusive), BigDecimal.ValueOf(step), mathContext);
+        => Range(BigDecimal.Of(startInclusive), BigDecimal.Of(endExclusive), BigDecimal.Of(step), mathContext);
 
     /// <summary>Values from <paramref name="startInclusive"/> to <paramref name="endInclusive"/> (both inclusive) by <paramref name="step"/>.</summary>
     public static IEnumerable<BigDecimal> RangeClosed(BigDecimal startInclusive, BigDecimal endInclusive, BigDecimal step, MathContext mathContext)
@@ -51,9 +51,9 @@ public static class BigDecimalStream
 
     /// <summary>long overload of RangeClosed.</summary>
     public static IEnumerable<BigDecimal> RangeClosed(long startInclusive, long endInclusive, long step, MathContext mathContext)
-        => RangeClosed(BigDecimal.ValueOf(startInclusive), BigDecimal.ValueOf(endInclusive), BigDecimal.ValueOf(step), mathContext);
+        => RangeClosed(BigDecimal.Of(startInclusive), BigDecimal.Of(endInclusive), BigDecimal.Of(step), mathContext);
 
     /// <summary>double overload of RangeClosed.</summary>
     public static IEnumerable<BigDecimal> RangeClosed(double startInclusive, double endInclusive, double step, MathContext mathContext)
-        => RangeClosed(BigDecimal.ValueOf(startInclusive), BigDecimal.ValueOf(endInclusive), BigDecimal.ValueOf(step), mathContext);
+        => RangeClosed(BigDecimal.Of(startInclusive), BigDecimal.Of(endInclusive), BigDecimal.Of(step), mathContext);
 }

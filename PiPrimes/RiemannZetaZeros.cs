@@ -92,7 +92,7 @@ public static class RiemannZetaZeros
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
     static double Theta(double t)
     {
-        var s = BigComplex.ValueOf(0.25, t / 2.0);
+        var s = BigComplex.Of(0.25, t / 2.0);
         var logGamma = LogGamma(s);
         return logGamma.Imaginary - 0.5 * t * Math.Log(Math.PI);
     }

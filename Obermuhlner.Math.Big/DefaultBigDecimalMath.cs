@@ -684,9 +684,7 @@ public static class DefaultBigDecimalMath
         public MathContext mathContext;
 
         public LocalMathContext(MathContext mathContext)
-        {
-            PushMathContext(this.mathContext = mathContext);
-        }
+            => PushMathContext(this.mathContext = mathContext);
 
         public void Dispose() => PopMathContext();
     }

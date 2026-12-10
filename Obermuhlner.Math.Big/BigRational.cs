@@ -17,11 +17,11 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
     private readonly BigDecimal denominator;
 
     public BigRational(int value)
-        : this(BigDecimal.ValueOf(value), BigDecimal.One)
+        : this(BigDecimal.Of(value), BigDecimal.One)
     {
     }
     public BigRational(long value)
-        : this(BigDecimal.ValueOf(value), BigDecimal.One)
+        : this(BigDecimal.Of(value), BigDecimal.One)
     {
     }
     public BigRational(BigDecimal num, BigDecimal denom)
@@ -54,7 +54,7 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         var gcd = BigInteger.GreatestCommonDivisor(n, d);
         n /= gcd;
         d /= gcd;
-        return ValueOf(n, d);
+        return Of(n, d);
     }
 
     public BigRational IntegerPart 
@@ -128,7 +128,7 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         => Of(numerator.Multiply(value), denominator);
 
     public BigRational Multiply(BigInteger value)
-        => IsZero || value.IsZero ? Zero : Equals(One) ? ValueOf(value) : value.IsOne ? this : Multiply(new BigDecimal(value));
+        => IsZero || value.IsZero ? Zero : Equals(One) ? Of(value) : value.IsOne ? this : Multiply(new BigDecimal(value));
 
     public BigRational Multiply(int value)
         => Multiply(new BigInteger(value));
@@ -173,7 +173,7 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
             : (BigInteger.Pow(denominator.ToBigInteger(), -exponent),
                BigInteger.Pow(numerator.ToBigInteger(), -exponent))
             ;
-        return ValueOf(n, d);
+        return Of(n, d);
     }
 
     private BigRational Min(BigRational value)
@@ -183,10 +183,10 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         => CompareTo(value) >= 0 ? this : value;
 
     public BigRational WithPrecision(int precision)
-        => ValueOf(ToBigDecimal(new MathContext(precision)));
+        => Of(ToBigDecimal(new MathContext(precision)));
 
     public BigRational WithScale(int scale)
-        => ValueOf(ToBigDecimal().SetScale(scale, RoundingMode.HalfUp));
+        => Of(ToBigDecimal().SetScale(scale, RoundingMode.HalfUp));
 
     private static int CountDigits(BigInteger number)
     {
@@ -260,37 +260,37 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         return result.ToString();
     }
 
-    public static BigRational ValueOf(int value)
+    public static BigRational Of(int value)
         => value == 0 ? Zero : value == 1 ? One : new BigRational(value);
 
-    public static BigRational ValueOf(int numerator, int denominator)
-        => Of(BigDecimal.ValueOf(numerator), BigDecimal.ValueOf(denominator));
+    public static BigRational Of(int numerator, int denominator)
+        => Of(BigDecimal.Of(numerator), BigDecimal.Of(denominator));
 
-    public static BigRational ValueOf(int integer, int fractionNumerator, int fractionDenominator)
+    public static BigRational Of(int integer, int fractionNumerator, int fractionDenominator)
     {
         if (fractionNumerator < 0 || fractionDenominator < 0)
             throw new ArithmeticException("Negative value");
-        var integerPart = ValueOf(integer);
-        var fractionPart = ValueOf(fractionNumerator, fractionDenominator);
+        var integerPart = Of(integer);
+        var fractionPart = Of(fractionNumerator, fractionDenominator);
         return integerPart.IsPositive ? integerPart.Add(fractionPart) : integerPart.Subtract(fractionPart);
     }
 
-    public static BigRational ValueOf(BigInteger numerator, BigInteger denominator)
-        => Of(new(numerator), new(denominator));
+    public static BigRational Of(BigInteger numerator, BigInteger denominator)
+        => Of(new(numerator), (BigDecimal)new(denominator));
 
-    public static BigRational ValueOf(BigInteger value)
-        => value.IsZero ? Zero : value.IsOne ? One : ValueOf(value, BigInteger.One);
+    public static BigRational Of(BigInteger value)
+        => value.IsZero ? Zero : value.IsOne ? One : Of(value, BigInteger.One);
 
-    public static BigRational ValueOf(double value) 
+    public static BigRational Of(double value) 
         => value == 0.0
             ? Zero
             : value == 1.0
             ? One
             : double.IsInfinity(value) || double.IsNaN(value)
             ? throw new FormatException(value.ToString())
-            : ValueOf(new BigDecimal(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+            : Of(new BigDecimal(value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
 
-    public static BigRational ValueOf(BigDecimal value)
+    public static BigRational Of(BigDecimal value)
     {
         if (value.CompareTo(BigDecimal.Zero) == 0) return Zero;
         if (value.CompareTo(BigDecimal.One) == 0) return One;
@@ -307,29 +307,29 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         return new BigRational(numerator, denominator);
     }
 
-    public static BigRational ValueOf(string value)
+    public static BigRational Of(string value)
     {
         var parts = value.Split('/');
-        var result = ValueOfSimple(parts[0]);
+        var result = OfSimple(parts[0]);
         for (int i = 1; i < parts.Length; i++)
-            result = result.Divide(ValueOfSimple(parts[i]));
+            result = result.Divide(OfSimple(parts[i]));
         return result;
     }
 
-    private static BigRational ValueOfSimple(string value)
-        => ValueOf(new BigDecimal(value));
+    private static BigRational OfSimple(string value)
+        => Of(new BigDecimal(value));
 
-    public static BigRational ValueOf(bool positive, string integerPart, string fractionPart, string fractionRepeatPart, string exponentPart)
+    public static BigRational Of(bool positive, string integerPart, string fractionPart, string fractionRepeatPart, string exponentPart)
     {
         var result = Zero;
         if (!string.IsNullOrEmpty(fractionRepeatPart))
         {
             var lotsOfNines = BigInteger.Pow(10, fractionRepeatPart.Length) - BigInteger.One;
-            result = ValueOf(BigInteger.Parse(fractionRepeatPart), lotsOfNines);
+            result = Of(BigInteger.Parse(fractionRepeatPart), lotsOfNines);
         }
         if (!string.IsNullOrEmpty(fractionPart))
         {
-            result = result.Add(ValueOf(BigInteger.Parse(fractionPart)));
+            result = result.Add(Of(BigInteger.Parse(fractionPart)));
             result = result.Divide(BigInteger.Pow(10, fractionPart.Length));
         }
         if (!string.IsNullOrEmpty(integerPart))
@@ -345,8 +345,8 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
         return result;
     }
 
-    public static BigRational ValueOf(BigDecimal numerator, BigDecimal denominator)
-        => ValueOf(numerator).Divide(ValueOf(denominator));
+    public static BigRational _Of_(BigDecimal numerator, BigDecimal denominator)
+        => Of(numerator).Divide(Of(denominator));
 
     private static BigRational Of(BigDecimal numerator, BigDecimal denominator) => numerator.Sign == 0 && denominator.Sign != 0
             ? Zero
@@ -379,7 +379,7 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
     {
         if (n < 0)
             throw new ArithmeticException("Illegal bernoulli(n) for n < 0: n = " + n);
-        if (n == 1) return ValueOf(-1, 2);
+        if (n == 1) return Of(-1, 2);
         if (n % 2 == 1) return Zero;
 
         lock (BernoulliCache)
@@ -403,11 +403,11 @@ public readonly struct BigRational : IComparable<BigRational>, IEquatable<BigRat
             var bin = One;
             for (int j = 0; j <= k; j++)
             {
-                var pow = ValueOf(j).Pow(n);
+                var pow = Of(j).Pow(n);
                 sum = j % 2 == 0 ? sum.Add(bin.Multiply(pow)) : sum.Subtract(bin.Multiply(pow));
-                bin = bin.Multiply(ValueOf(k - j).Divide(ValueOf(j + 1)));
+                bin = bin.Multiply(Of(k - j).Divide(Of(j + 1)));
             }
-            result = result.Add(sum.Divide(ValueOf(k + 1)));
+            result = result.Add(sum.Divide(Of(k + 1)));
         }
         return result;
     }

@@ -15,7 +15,7 @@ public static class BigFloatStream
             yield break;
 
         var value = startInclusive;
-        int sign = step.Sign;
+        var sign = step.Sign;
         while (sign > 0 ? ((IComparable<BigFloat>)value).CompareTo(endExclusive) < 0 : ((IComparable<BigFloat>)value).CompareTo(endExclusive) > 0)
         {
             yield return value;
@@ -25,11 +25,11 @@ public static class BigFloatStream
 
     /// <summary>long overload; values converted with <c>Context.valueOf</c>.</summary>
     public static IEnumerable<BigFloat> Range(long startInclusive, long endExclusive, long step, BigFloat.BigFloatContext context)
-        => Range(context.ValueOf(startInclusive), context.ValueOf(endExclusive), context.ValueOf(step));
+        => Range(context.Of(startInclusive), context.Of(endExclusive), context.Of(step));
 
     /// <summary>double overload; values converted with <c>Context.valueOf</c>.</summary>
     public static IEnumerable<BigFloat> Range(double startInclusive, double endExclusive, double step, BigFloat.BigFloatContext context)
-        => Range(context.ValueOf(startInclusive), context.ValueOf(endExclusive), context.ValueOf(step));
+        => Range(context.Of(startInclusive), context.Of(endExclusive), context.Of(step));
 
     /// <summary>Values from <paramref name="startInclusive"/> to <paramref name="endInclusive"/> (both inclusive) by <paramref name="step"/>.</summary>
     public static IEnumerable<BigFloat> RangeClosed(BigFloat startInclusive, BigFloat endInclusive, BigFloat step)
@@ -41,7 +41,7 @@ public static class BigFloatStream
             yield break;
 
         var value = startInclusive;
-        int sign = step.Sign;
+        var sign = step.Sign;
         while (sign > 0 ? ((IComparable<BigFloat>)value).CompareTo(endInclusive) <= 0 : ((IComparable<BigFloat>)value).CompareTo(endInclusive) >= 0)
         {
             yield return value;
@@ -51,9 +51,9 @@ public static class BigFloatStream
 
     /// <summary>long overload of RangeClosed.</summary>
     public static IEnumerable<BigFloat> RangeClosed(long startInclusive, long endInclusive, long step, BigFloat.BigFloatContext context)
-        => RangeClosed(context.ValueOf(startInclusive), context.ValueOf(endInclusive), context.ValueOf(step));
+        => RangeClosed(context.Of(startInclusive), context.Of(endInclusive), context.Of(step));
 
     /// <summary>double overload of RangeClosed.</summary>
     public static IEnumerable<BigFloat> RangeClosed(double startInclusive, double endInclusive, double step, BigFloat.BigFloatContext context)
-        => RangeClosed(context.ValueOf(startInclusive), context.ValueOf(endInclusive), context.ValueOf(step));
+        => RangeClosed(context.Of(startInclusive), context.Of(endInclusive), context.Of(step));
 }

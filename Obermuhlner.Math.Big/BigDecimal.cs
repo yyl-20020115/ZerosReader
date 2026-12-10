@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Numerics;
 using System.Text;
 
@@ -26,10 +26,15 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     /// <summary>One with scale 0.</summary>
     public static readonly BigDecimal One = new(BigInteger.One, 0);
     public static readonly BigDecimal Two = new(2, 0);
-    public static readonly BigDecimal Half = new("0.5");
 
     /// <summary>Ten with scale 0.</summary>
     public static readonly BigDecimal Ten = new(BigTen, 0);
+    public static readonly BigDecimal Three = new(3);
+    public static readonly BigDecimal MinusOne = new(-1);
+    public static readonly BigDecimal OneHalf = new(0.5);
+    public static readonly BigDecimal OneHundredEighty = new(180);
+    public static readonly BigDecimal DoubleMaxValue = new(double.MaxValue);
+    public static readonly BigDecimal RoughlyTwoPi = new BigDecimal("3.141592653589793") * 2;
 
     private BigInteger _unscaledValue;
     private int _scale;
@@ -71,7 +76,8 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public BigDecimal(string value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        Parse(value, out _unscaledValue, out _scale);
+        if (!TryParse(value, out _unscaledValue, out _scale))
+            throw new ArgumentException("Invalid string representation", nameof(value));
         _precision = -1;
     }
 
@@ -130,7 +136,8 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     {
         if (double.IsNaN(value) || double.IsInfinity(value))
             throw new ArgumentException($"Invalid double value: {value}", nameof(value));
-        Parse(value.ToString("R", CultureInfo.InvariantCulture), out _unscaledValue, out _scale);
+        if (!TryParse(value.ToString("R", CultureInfo.InvariantCulture), out _unscaledValue, out _scale))
+            throw new ArgumentException("Invalid double representation", nameof(value));
         _precision = -1;
     }
 
@@ -154,13 +161,13 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     }
 
     /// <summary>Returns a BigDecimal whose value is (long val), with a scale of zero.</summary>
-    public static BigDecimal ValueOf(long value) => new(value);
+    public static BigDecimal Of(long value) => new(value);
 
     /// <summary>Returns a BigDecimal whose value is (int val), with a scale of zero.</summary>
-    public static BigDecimal ValueOf(int value) => new(value);
+    public static BigDecimal Of(int value) => new(value);
 
     /// <summary>Returns a BigDecimal whose value is (double val), using the canonical string representation.</summary>
-    public static BigDecimal ValueOf(double value)
+    public static BigDecimal Of(double value)
     {
         if (double.IsNaN(value) || double.IsInfinity(value))
             throw new ArgumentException($"Invalid double value: {value}", nameof(value));
@@ -174,13 +181,25 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     }
 
     /// <summary>Returns a BigDecimal whose value is (BigInteger val), with a scale of zero.</summary>
-    public static BigDecimal ValueOf(BigInteger value) => new(value);
+    public static BigDecimal Of(BigInteger value) => new(value);
 
-    private static void Parse(string str, out BigInteger unscaled, out int scale)
+    public static bool TryParse(string str, out BigDecimal big)
     {
+        if (!TryParse(str, out var unscaled, out var scale))
+        {
+            big = default;
+            return false;
+        }
+        big = new BigDecimal(unscaled, scale);
+        return true;
+    }
+    private static bool TryParse(string str, out BigInteger unscaled, out int scale)
+    {
+        unscaled = default;
+        scale = default;
         var s = str.Trim();
         if (s.Length == 0)
-            throw new FormatException("Zero length BigInteger");
+            return false;
 
         var negative = false;
         if (s[0] == '-')
@@ -194,7 +213,7 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         }
 
         if (s.Length == 0)
-            throw new FormatException("Zero length BigInteger");
+            return false;
 
         var exponent = 0;
         var eIndex = s.IndexOfAny(['e', 'E']);
@@ -220,21 +239,22 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
         }
 
         if (s.Length == 0)
-            throw new FormatException("No digits");
+            return false;
 
         foreach (char c in s)
         {
             if (c < '0' || c > '9')
-                throw new FormatException($"Invalid character '{c}' in BigDecimal");
+                return false;
         }
 
         if (!BigInteger.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out unscaled))
-            throw new FormatException($"Invalid BigDecimal: {str}");
+            return false;
 
         if (negative)
             unscaled = -unscaled;
 
         scale -= exponent;
+        return true;
     }
 
     private static int ComputePrecision(BigInteger value)
