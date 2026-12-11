@@ -1,4 +1,8 @@
-﻿namespace PiPrimes;
+﻿using Obermuhlner.Math.Big;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace PiPrimes;
 
 public static class Utils
 {
@@ -59,7 +63,100 @@ public static class Utils
         }
         return numbers;
     }
+    private static readonly Regex LinePattern = new(
+        @"^\s*m\s*=\s*(?<m>[+-]?\d+)\s*,\s*k\s*=\s*(?<k>[+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    public static List<(int m,BigDecimal value)> Read(string filePath)
+    {
+        var records = new List<(int, BigDecimal)>();
+        foreach (var rawLine in File.ReadLines(filePath))
+        {
+            string line = rawLine.Trim();
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            var match = LinePattern.Match(line);
+            if (!match.Success)
+                throw new FormatException($"Invalid line: {line}");
+
+            var m = int.Parse(match.Groups["m"].Value, CultureInfo.InvariantCulture);
+            var k = match.Groups["k"].Value; // 保留完整精度
+            var b = BigDecimal.TryParse(k, out var result);
+            if (b) records.Add((m, result));
+        }
+
+        return records;
+    }
+    static List<double> LoadKs(string filePath, List<double> ks)
+    {
+        // Captures k in z(m) = (0.5+kj), z(m) = (0.5-kj),
+        // or z(m) = (0.5+14.134j).
+        var pattern = new Regex(
+            @"^\s*z\s*\(\s*\w+\s*\)\s*=\s*\(\s*0\.5\s*" +
+            @"([+-]?\s*(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*j\s*\)\s*$",
+            RegexOptions.IgnoreCase);
+
+        foreach (var line in File.ReadLines(filePath))
+        {
+            var match = pattern.Match(line);
+
+            if (!match.Success)
+            {
+                if (line.TrimStart().StartsWith("z(", StringComparison.OrdinalIgnoreCase))
+                    throw new FormatException($"Invalid format: {line}");
+
+                continue;
+            }
+
+            // Remove whitespace before parsing.
+            var kText = Regex.Replace(match.Groups[1].Value, @"\s+", "");
+
+            if (!double.TryParse(
+                    kText,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out double k))
+            {
+                throw new FormatException($"Invalid k value in line: {line}");
+            }
+
+            ks.Add(k);
+        }
+        return ks;
+    }
+    static List<double> LoadRHZKs(string filePath, List<double> ks)
+    {
+        var pattern = new Regex("^\\s*m\\s*=\\s*(\\d+)\\s*,\\s*k\\s*=\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*$", RegexOptions.IgnoreCase);
+
+        foreach (var line in File.ReadLines(filePath))
+        {
+            var match = pattern.Match(line);
+
+            if (!match.Success)
+            {
+                if (line.TrimStart().StartsWith("z(", StringComparison.OrdinalIgnoreCase))
+                    throw new FormatException($"Invalid format: {line}");
+
+                continue;
+            }
+
+            // Remove whitespace before parsing.
+            var kText = Regex.Replace(match.Groups[2].Value, @"\s+", "");
+
+            if (!double.TryParse(
+                    kText,
+                    NumberStyles.Float,
+                    CultureInfo.InvariantCulture,
+                    out double k))
+            {
+                throw new FormatException($"Invalid k value in line: {line}");
+            }
+
+            ks.Add(k);
+        }
+        return ks;
+    }
 
     public static readonly double[] DefaultRiemannZetaZeros = [
         0,

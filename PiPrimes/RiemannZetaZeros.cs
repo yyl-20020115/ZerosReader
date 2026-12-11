@@ -6,9 +6,9 @@ public static class RiemannZetaZeros
 {
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
 
-    public static List<double> FindRoots(double end = 50, double step = 0.005)
+    public static List<BigDecimal> FindRoots(double end = 50, double step = 0.005)
     {
-        List<double> roots = [0];
+        List<BigDecimal> roots = [0];
 
         var lastT = 0.0;
         var lastZ = HardyZ(lastT);
@@ -36,11 +36,11 @@ public static class RiemannZetaZeros
         return roots;
     }
 
-    static bool IsAnyRootNear(List<double> roots, double candidate, double eps = 1e-8)
+    static bool IsAnyRootNear(List<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8)
     {
         foreach (var root in roots)
         {
-            if (Math.Abs(root - candidate) < eps)
+            if ((root - candidate).Abs() < eps)
                 return true;
         }
         return false;
@@ -78,30 +78,29 @@ public static class RiemannZetaZeros
     }
 
     // 临界线上的 Riemann-Siegel Z 函数。
-    static double HardyZ(double t)
+    static BigDecimal HardyZ(BigDecimal t)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(t);
-
         var theta = Theta(t);
         var zeta = ZetaCriticalLineByEta(t);
 
         return (BigComplex.AsImaginary(theta)
             .Exp(MathContext.Unlimited) * zeta).Real;
     }
-
+    static readonly BigDecimal LogPi = Math.Log(Math.PI);
+    static readonly BigComplex Pi = new (BigDecimal.Pi,BigDecimal.Zero);
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
-    static double Theta(double t)
+    static BigDecimal Theta(BigDecimal t)
     {
-        var s = BigComplex.Of(0.25, t / 2.0);
+        var s = BigComplex.Of(BigDecimal.Of(0.25), t / 2.0);
         var logGamma = LogGamma(s);
-        return logGamma.Imaginary - 0.5 * t * Math.Log(Math.PI);
+        return logGamma.Imaginary - 0.5 * t * LogPi;
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
-    static BigComplex ZetaCriticalLineByEta(double t, int terms = 100000, double eps= 1e-14)
+    static BigComplex ZetaCriticalLineByEta(BigDecimal t, int terms = 100000, double eps= 1e-14)
     {
-        var s = new BigComplex(0.5, t);
+        var s = new BigComplex(BigDecimal.Of(0.5), t);
 
         // η(s) = Σ (-1)^(n+1) n^(-s)
         // ζ(s) = η(s)/(1 - 2^(1-s))
@@ -123,13 +122,9 @@ public static class RiemannZetaZeros
             : eta / denominator
             ;
     }
-    static readonly BigComplex Pi = BigComplex.AsReal(Math.PI);
     static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
-    // 近似计算复数 log Γ。
-    static BigComplex LogGamma(BigComplex z)
-    {
-        // Lanczos 近似系数
-        double[] coefficients =
+   
+    static readonly BigDecimal[] coefficients =
         [
             676.5203681218851,
             -1259.1392167224028,
@@ -140,7 +135,11 @@ public static class RiemannZetaZeros
             9.9843695780195716e-6,
             1.5056327351493116e-7
         ];
+    // 近似计算复数 log Γ。
 
+    static BigComplex LogGamma(BigComplex z)
+    {
+        // Lanczos 近似系数
         if (z.Real < 0.5)
         {
             var reflected = Pi
