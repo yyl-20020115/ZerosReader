@@ -4,8 +4,11 @@ namespace PiPrimes;
 
 public static class RiemannZetaZeros
 {
-    // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
+    static readonly BigDecimal LogPi = BigDecimal.Pi.Log(MathContext.Default);
+    static readonly BigComplex Pi = new(BigDecimal.Pi, BigDecimal.Zero);
+    static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
 
+    // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
     public static List<BigDecimal> FindRoots(double end = 50, double step = 0.005)
     {
         List<BigDecimal> roots = [0];
@@ -86,8 +89,6 @@ public static class RiemannZetaZeros
         return (BigComplex.AsImaginary(theta)
             .Exp(MathContext.Default) * zeta).Real;
     }
-    static readonly BigDecimal LogPi = Math.Log(Math.PI);
-    static readonly BigComplex Pi = new (BigDecimal.Pi,BigDecimal.Zero);
     // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
     static BigDecimal Theta(BigDecimal t)
     {
@@ -122,19 +123,18 @@ public static class RiemannZetaZeros
             : eta / denominator
             ;
     }
-    static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
    
-    static readonly BigDecimal[] coefficients =
-        [
-            676.5203681218851,
-            -1259.1392167224028,
-            771.3234287776531,
-            -176.61502916214059,
-            12.507343278686905,
-            -0.13857109526572012,
-            9.9843695780195716e-6,
-            1.5056327351493116e-7
-        ];
+    static readonly BigDecimal[] Coefficients =
+    [
+        676.5203681218851,
+        -1259.1392167224028,
+        771.3234287776531,
+        -176.61502916214059,
+        12.507343278686905,
+        -0.13857109526572012,
+        9.9843695780195716e-6,
+        1.5056327351493116e-7
+    ];
     // 近似计算复数 log Γ。
 
     static BigComplex LogGamma(BigComplex z)
@@ -152,10 +152,10 @@ public static class RiemannZetaZeros
         z -= 1.0;
         var x = NearOne;
 
-        for (int i = 0; i < coefficients.Length; i++)
-            x += BigComplex.AsReal(coefficients[i]) / (z + i + 1);
+        for (int i = 0; i < Coefficients.Length; i++)
+            x += BigComplex.AsReal(Coefficients[i]) / (z + i + 1);
 
-        var t = z + coefficients.Length - 0.5;
+        var t = z + Coefficients.Length - 0.5;
         return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(MathContext.Default))
                 + (z + 0.5) * t.Log(MathContext.Default) 
                 - t + x.Log(MathContext.Default)
