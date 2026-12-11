@@ -5,10 +5,7 @@ internal partial class Program
     static void Main(string[] args)
     {
         //var data = Utils.ReadPrimes("primes-binary.dat");
-
-        var roots = RiemannZetaZeros.FindRoots(1000,0,50,0.005);
-
-
+        //var roots = RiemannZetaZeros.FindRoots(10000,14,15,0.0005);
         var zeros = Utils.ReadRiemannZetaZeroImaginaryParts("zeta_zeros.txt");
 
         using var writer = new StreamWriter("compares.txt", false);

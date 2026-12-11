@@ -17,7 +17,6 @@ public static class RiemannZetaZeros
         ConcurrentBag<BigDecimal> roots = [];
         var sc = Environment.ProcessorCount;
         sc = sc == 0 ? 1 : sc;
-        sc = 1;
         var segments = new List<(double start, double end)>();
         var full = end - start;
         var seg = full / sc;
@@ -28,11 +27,11 @@ public static class RiemannZetaZeros
             var seg_end = (i == sc - 1) ? end : seg_start + seg;
             segments.Add((seg_start, seg_end));
         }
-        //segments.AsParallel().ForAll(segment =>
+        segments.AsParallel().ForAll(segment =>
         {
             var lastT = double.NaN;
             var lastZ = double.NaN;
-            for (var thisT = segments[0].start; thisT <= segments[0].end; thisT += step)
+            for (var thisT = segment.start; thisT <= segment.end; thisT += step)
             {
                 var thisZ = HardyZ(terms, thisT, mathContext);
                 if (double.IsNaN(lastZ))
@@ -41,13 +40,13 @@ public static class RiemannZetaZeros
                 }
                 else if (lastZ == 0.0)
                 {
-                    if (!roots.IsEmpty && !IsAnyRootNear(roots.ToArray(), lastT))
+                    if (roots.IsEmpty || !IsAnyRootNear(roots.ToArray(), lastT))
                         roots.Add(lastT);
                 }
                 else if (lastZ * thisZ < 0.0) //Sign Changed
                 {
                     var root = BisectRoot(terms, lastT, thisT, mathContext);
-                    if (!roots.IsEmpty && !IsAnyRootNear(roots.ToArray(), root))
+                    if (roots.IsEmpty || !IsAnyRootNear(roots.ToArray(), root))
                         roots.Add(root);
                 }
 
@@ -55,7 +54,7 @@ public static class RiemannZetaZeros
                 lastZ = thisZ;
             }
         }
-        //);
+        );
 
         return [.. roots];
     }
@@ -123,7 +122,7 @@ public static class RiemannZetaZeros
         9.9843695780195716e-6,
         1.5056327351493116e-7
     ];
-    // 近似计算复数 log Γ。
+    // 近似计算复数 log(Γ(z))。
     static BigComplex LogGamma(BigComplex z, MathContext mathContext)
     {
         // Lanczos 近似系数
@@ -146,7 +145,7 @@ public static class RiemannZetaZeros
                 - t + x.Log(mathContext)
                 ;
     }
-    // θ(t) = arg Γ(1/4 + it/2) - t/2 log π
+    // θ(t) = arg(Γ(1/4 + it/2)) - t/2*(log(π))
     static BigDecimal Theta(BigDecimal t, MathContext mathContext)
     {
         var s = BigComplex.Of(BigDecimal.Of(0.25), t / 2.0);
