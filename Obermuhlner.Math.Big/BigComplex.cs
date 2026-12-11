@@ -46,6 +46,14 @@ public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
         : this(BigDecimal.Of(real), BigDecimal.Of(imaginary))
     {
     }
+    public BigComplex(double real, BigDecimal imaginary)
+        : this(BigDecimal.Of(real), imaginary)
+    {
+    }
+    public BigComplex(BigDecimal real, double imaginary)
+        : this(real, BigDecimal.Of(imaginary))
+    {
+    }
 
     /**
 	 * Calculates the addition of the given complex value to this complex number.

@@ -6,7 +6,7 @@ internal partial class Program
     {
         //var data = Utils.ReadPrimes("primes-binary.dat");
 
-        var roots = RiemannZetaZeros.FindRoots();
+        var roots = RiemannZetaZeros.FindRoots(10000, 14, 14.2, 0.005);
 
 
         var zeros = Utils.ReadRiemannZetaZeroImaginaryParts("zeta_zeros.txt");

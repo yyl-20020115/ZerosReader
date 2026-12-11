@@ -1,4 +1,5 @@
 ﻿using Obermuhlner.Math.Big;
+using System.Collections.Concurrent;
 
 namespace PiPrimes;
 
@@ -9,37 +10,55 @@ public static class RiemannZetaZeros
     static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
-    public static List<BigDecimal> FindRoots(double end = 50, double step = 0.005, int terms=1000)
+    public static IList<BigDecimal> FindRoots(int terms = 1000, double start = 0.0, double end = 50, double step = 0.005)
     {
-        List<BigDecimal> roots = [0];
+        ConcurrentBag<BigDecimal> roots = [];
+        var sc = Environment.ProcessorCount;
+        sc = sc == 0 ? 1 : sc;
 
-        var lastT = 0.0;
-        var lastZ = HardyZ(lastT, terms);
-
-        for (var thisT = step; thisT <= end; thisT += step)
+        var segments = new List<(double start, double end)>();
+        var full = end - start;
+        var seg = full / sc;
+        step = step > seg / 2 ? seg / 2 : step;
+        for (int i = 0; i < sc; i++)
         {
-            var thisZ = HardyZ(thisT, terms);
-
-            if (lastZ == 0.0)
-            {
-                if (!IsAnyRootNear(roots, lastT))
-                    roots.Add(lastT);
-            }
-            else if (lastZ * thisZ < 0.0) //Sign Changed
-            {
-                var root = BisectRoot(lastT, thisT);
-                if (!IsAnyRootNear(roots, root))
-                    roots.Add(root);
-            }
-
-            lastT = thisT;
-            lastZ = thisZ;
+            var seg_start = start + i * seg;
+            var seg_end = (i == sc - 1) ? end : seg_start + seg;
+            segments.Add((seg_start, seg_end));
         }
+        segments.AsParallel().ForAll(segment =>
+        {
+            var lastT = double.NaN;
+            var lastZ = double.NaN;
+            for (var thisT = segment.start; thisT <= segment.end; thisT += step)
+            {
+                var thisZ = HardyZ(terms, thisT);
+                if (double.IsNaN(lastZ))
+                {
+                    //skip this iteration
+                }
+                else if (lastZ == 0.0)
+                {
+                    if (!roots.IsEmpty && !IsAnyRootNear(roots.ToArray(), lastT))
+                        roots.Add(lastT);
+                }
+                else if (lastZ * thisZ < 0.0) //Sign Changed
+                {
+                    var root = BisectRoot(terms, lastT, thisT);
+                    if (!roots.IsEmpty && !IsAnyRootNear(roots.ToArray(), root))
+                        roots.Add(root);
+                }
 
-        return roots;
+                lastT = thisT;
+                lastZ = thisZ;
+            }
+        }
+        );
+
+        return [.. roots];
     }
 
-    static bool IsAnyRootNear(List<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8)
+    static bool IsAnyRootNear(IList<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8)
     {
         foreach (var root in roots)
         {
@@ -50,18 +69,19 @@ public static class RiemannZetaZeros
     }
 
     static double BisectRoot(
+        int terms,
         double left,
         double right,
         double tolerance = 1e-12,
         int maxIterations = 100)
     {
-        var leftValue = HardyZ(left);
+        var leftValue = HardyZ(terms, left);
         var absTolerance = tolerance / 10.0;
 
         for (int i = 0; i < maxIterations; i++)
         {
             var middle = (left + right) / 2.0;
-            var middleValue = HardyZ(middle);
+            var middleValue = HardyZ(terms, middle);
 
             if (Math.Abs(middleValue) < absTolerance
                 || right - left < tolerance)
@@ -81,10 +101,10 @@ public static class RiemannZetaZeros
     }
 
     // 临界线上的 Riemann-Siegel Z 函数。
-    static BigDecimal HardyZ(BigDecimal t,int terms = 10000)
+    static BigDecimal HardyZ(int terms, BigDecimal t)
     {
         var theta = Theta(t);
-        var zeta = ZetaCriticalLineByEta(t, terms);
+        var zeta = ZetaCriticalLineByEta(terms, t);
 
         return (BigComplex.AsImaginary(theta)
             .Exp(MathContext.Default) * zeta).Real;
@@ -99,9 +119,9 @@ public static class RiemannZetaZeros
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
-    static BigComplex ZetaCriticalLineByEta(BigDecimal t, int terms = 100000, double eps= 1e-14)
+    static BigComplex ZetaCriticalLineByEta(int terms, BigDecimal t, double eps = 1e-14)
     {
-        var s = new BigComplex(BigDecimal.Of(0.5), t);
+        var s = new BigComplex(0.5, t);
 
         // η(s) = Σ (-1)^(n+1) n^(-s)
         // ζ(s) = η(s)/(1 - 2^(1-s))
@@ -123,7 +143,7 @@ public static class RiemannZetaZeros
             : eta / denominator
             ;
     }
-   
+
     static readonly BigDecimal[] Coefficients =
     [
         676.5203681218851,
@@ -157,7 +177,7 @@ public static class RiemannZetaZeros
 
         var t = z + Coefficients.Length - 0.5;
         return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(MathContext.Default))
-                + (z + 0.5) * t.Log(MathContext.Default) 
+                + (z + 0.5) * t.Log(MathContext.Default)
                 - t + x.Log(MathContext.Default)
                 ;
     }
