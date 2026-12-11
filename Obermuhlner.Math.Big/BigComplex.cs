@@ -484,26 +484,26 @@ public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public static BigComplex operator +(BigComplex big, BigComplex other) => big.Add(other);
     public static BigComplex operator -(BigComplex big, BigComplex other) => big.Subtract(other);
     public static BigComplex operator *(BigComplex big, BigComplex other) => big.Multiply(other);
-    public static BigComplex operator /(BigComplex big, BigComplex other) => big.Divide(other, MathContext.Unlimited);
+    public static BigComplex operator /(BigComplex big, BigComplex other) => big.Divide(other, MathContext.Default);
 
     public static BigComplex operator +(BigComplex big, int other) => big.Add(new BigComplex(other));
     public static BigComplex operator -(BigComplex big, int other) => big.Subtract(new BigComplex(other));
     public static BigComplex operator *(BigComplex big, int other) => big.Multiply(new BigComplex(other));
-    public static BigComplex operator /(BigComplex big, int other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator /(BigComplex big, int other) => big.Divide(new BigComplex(other), MathContext.Default);
 
     public static BigComplex operator +(BigComplex big, long other) => big.Add(new BigComplex(other));
     public static BigComplex operator -(BigComplex big, long other) => big.Subtract(new BigComplex(other));
     public static BigComplex operator *(BigComplex big, long other) => big.Multiply(new BigComplex(other));
-    public static BigComplex operator /(BigComplex big, long other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator /(BigComplex big, long other) => big.Divide(new BigComplex(other), MathContext.Default);
 
     public static BigComplex operator +(BigComplex big, float other) => big.Add(new BigComplex(other));
     public static BigComplex operator -(BigComplex big, float other) => big.Subtract(new BigComplex(other));
     public static BigComplex operator *(BigComplex big, float other) => big.Multiply(new BigComplex(other));
-    public static BigComplex operator /(BigComplex big, float other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator /(BigComplex big, float other) => big.Divide(new BigComplex(other), MathContext.Default);
     public static BigComplex operator +(BigComplex big, double other) => big.Add(new BigComplex(other));
     public static BigComplex operator -(BigComplex big, double other) => big.Subtract(new BigComplex(other));
     public static BigComplex operator *(BigComplex big, double other) => big.Multiply(new BigComplex(other));
-    public static BigComplex operator /(BigComplex big, double other) => big.Divide(new BigComplex(other), MathContext.Unlimited);
+    public static BigComplex operator /(BigComplex big, double other) => big.Divide(new BigComplex(other), MathContext.Default);
     public static BigComplex operator -(BigComplex big) => big.Negate();
     public static bool operator ==(BigComplex left, BigComplex right) => left.Equals(right);
     public static bool operator !=(BigComplex left, BigComplex right) => !(left == right);

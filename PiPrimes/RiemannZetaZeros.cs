@@ -84,7 +84,7 @@ public static class RiemannZetaZeros
         var zeta = ZetaCriticalLineByEta(t);
 
         return (BigComplex.AsImaginary(theta)
-            .Exp(MathContext.Unlimited) * zeta).Real;
+            .Exp(MathContext.Default) * zeta).Real;
     }
     static readonly BigDecimal LogPi = Math.Log(Math.PI);
     static readonly BigComplex Pi = new (BigDecimal.Pi,BigDecimal.Zero);
@@ -109,13 +109,13 @@ public static class RiemannZetaZeros
         for (int n = 1; n <= terms; n++)
         {
             var sign = (n & 1) == 1 ? 1.0 : -1.0;
-            var npow = BigComplex.AsReal(n).Pow(-s, MathContext.Unlimited);
+            var npow = BigComplex.AsReal(n).Pow(-s, MathContext.Default);
             eta += BigComplex.AsReal(sign) * npow;
         }
 
         var denominator =
             BigComplex.One - BigComplex.Two.Pow(BigComplex.One - s,
-                MathContext.Unlimited);
+                MathContext.Default);
 
         return denominator.Magnitude < eps
             ? BigComplex.Zero
@@ -143,7 +143,7 @@ public static class RiemannZetaZeros
         if (z.Real < 0.5)
         {
             var reflected = Pi
-                - (Pi * z).Sin(MathContext.Unlimited).Log(MathContext.Unlimited)
+                - (Pi * z).Sin(MathContext.Default).Log(MathContext.Default)
                 - LogGamma(BigComplex.One - z);
 
             return reflected;
@@ -156,9 +156,9 @@ public static class RiemannZetaZeros
             x += BigComplex.AsReal(coefficients[i]) / (z + i + 1);
 
         var t = z + coefficients.Length - 0.5;
-        return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(MathContext.Unlimited))
-                + (z + 0.5) * t.Log(MathContext.Unlimited) 
-                - t + x.Log(MathContext.Unlimited)
+        return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(MathContext.Default))
+                + (z + 0.5) * t.Log(MathContext.Default) 
+                - t + x.Log(MathContext.Default)
                 ;
     }
 }

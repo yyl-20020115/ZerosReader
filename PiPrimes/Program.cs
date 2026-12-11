@@ -1,7 +1,4 @@
-﻿using Obermuhlner.Math.Big;
-using System.Globalization;
-using System.Text.RegularExpressions;
-namespace PiPrimes;
+﻿namespace PiPrimes;
 
 internal partial class Program
 {
@@ -10,20 +7,21 @@ internal partial class Program
         var roots = RiemannZetaZeros.FindRoots();
 
 
-        var zeros = Utils.Read("zeta_zeros.txt");
+        var zeros = Utils.ReadRiemannZetaZeroImaginaryParts("zeta_zeros.txt");
 
         using var writer = new StreamWriter("compares.txt", false);
         //真值平方根大，计算出来的小
         //真值的1/Pi小，计算出来的大
         double sqrt2 = Math.Sqrt(2.0);
-        for (var m = 1; m < zeros.Count; m++)
+        for (var i = 0; i < zeros.Count; i++)
         {
-            var zero = zeros[m - 1].value;
+            var index = zeros[i].index;
+            var zero = zeros[i].value;
 
             var sqrt_z = Math.Pow(zero, 0.5) / Math.PI;
-            var sqrt_k = Math.E * (Math.Pow(2.0 * m + 1.0, 1.0 / Math.PI));
+            var sqrt_k = Math.E * (Math.Pow(2.0 * index + 1.0, 1.0 / Math.PI));
 
-            var out_line = $"m={m}, sqrt(k)={sqrt_k},sqrt(z)={sqrt_z},r={sqrt_z / sqrt_k}";
+            var out_line = $"m={index}, sqrt(k)={sqrt_k},sqrt(z)={sqrt_z},r={sqrt_z / sqrt_k}";
 
             //var c = 1 / Math.PI + 2 * Math.E - Math.Log(m) + Math.E * Math.Pow(2.0 * m + 1.0, 1.0 / Math.PI);
             //var k = Math.Pow(c - 0.5, (Math.PI + sqrt2) / 2.0);

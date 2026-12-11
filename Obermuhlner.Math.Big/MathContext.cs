@@ -18,6 +18,7 @@ public sealed class MathContext : IEquatable<MathContext>
 
     /// <summary>Context with 34 digit precision and HALF_EVEN rounding (IEEE 754 quadruple).</summary>
     public static readonly MathContext Decimal128 = new(34, RoundingMode.HalfEven);
+    public static readonly MathContext Default = Decimal128;
 
     /// <summary>The number of digits to be used for an operation.</summary>
     public int Precision { get; }

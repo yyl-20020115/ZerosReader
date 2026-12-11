@@ -103,7 +103,7 @@ public static class Utils
         @"^\s*m\s*=\s*(?<m>[+-]?\d+)\s*,\s*k\s*=\s*(?<k>[+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    public static List<(int m, BigDecimal value)> Read(string filePath)
+    public static List<(int index, BigDecimal value)> ReadRiemannZetaZeroImaginaryParts(string filePath)
     {
         var records = new List<(int, BigDecimal)>();
         foreach (var rawLine in File.ReadLines(filePath))
@@ -117,9 +117,11 @@ public static class Utils
                 throw new FormatException($"Invalid line: {line}");
 
             var m = int.Parse(match.Groups["m"].Value, CultureInfo.InvariantCulture);
-            var k = match.Groups["k"].Value; // 保留完整精度
-            var b = BigDecimal.TryParse(k, out var result);
-            if (b) records.Add((m, result));
+            var k = match.Groups["k"].Value;
+            if (BigDecimal.TryParse(k, out var result))
+                records.Add((m, result));
+            else
+                throw new FormatException($"Invalid number format for k: {k}");
         }
 
         return records;
