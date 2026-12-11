@@ -9,16 +9,16 @@ public static class RiemannZetaZeros
     static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
-    public static List<BigDecimal> FindRoots(double end = 50, double step = 0.005)
+    public static List<BigDecimal> FindRoots(double end = 50, double step = 0.005, int terms=1000)
     {
         List<BigDecimal> roots = [0];
 
         var lastT = 0.0;
-        var lastZ = HardyZ(lastT);
+        var lastZ = HardyZ(lastT, terms);
 
         for (var thisT = step; thisT <= end; thisT += step)
         {
-            var thisZ = HardyZ(thisT);
+            var thisZ = HardyZ(thisT, terms);
 
             if (lastZ == 0.0)
             {
@@ -81,10 +81,10 @@ public static class RiemannZetaZeros
     }
 
     // 临界线上的 Riemann-Siegel Z 函数。
-    static BigDecimal HardyZ(BigDecimal t)
+    static BigDecimal HardyZ(BigDecimal t,int terms = 10000)
     {
         var theta = Theta(t);
-        var zeta = ZetaCriticalLineByEta(t);
+        var zeta = ZetaCriticalLineByEta(t, terms);
 
         return (BigComplex.AsImaginary(theta)
             .Exp(MathContext.Default) * zeta).Real;

@@ -33,11 +33,11 @@ public static class BigDecimalMath
         }
     }
 
-    private static readonly Dictionary<int, List<BigDecimal>> SpougeFactorialConstantsCache = new();
+    private static readonly Dictionary<int, List<BigDecimal>> SpougeFactorialConstantsCache = [];
     private static readonly Lock SpougeFactorialConstantsCacheLock = new();
 
     /// <summary>Creates a BigDecimal from a string, optimized for large strings.</summary>
-    public static BigDecimal ToBigDecimal(this string value) => ToBigDecimal(value, MathContext.Unlimited);
+    public static BigDecimal ToBigDecimal(this string value) => ToBigDecimal(value, MathContext.Default);
 
     /// <summary>Creates a BigDecimal from a string with a MathContext, optimized for large strings.</summary>
     public static BigDecimal ToBigDecimal(this string value, MathContext mathContext)

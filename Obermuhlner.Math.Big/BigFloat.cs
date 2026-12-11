@@ -135,7 +135,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 * @see Double#NEGATIVE_INFINITY
 	 */
     public static readonly BigFloat NEGATIVE_INFINITY = new SpecialBigFloat(SpecialBigFloat.Type.NEGATIVE_INFINITY);
-	public static readonly BigFloat ZERO = new (BigDecimal.Zero, new BigFloatContext(MathContext.Unlimited));
+	public static readonly BigFloat ZERO = new (BigDecimal.Zero, new BigFloatContext(MathContext.Default));
     private readonly BigDecimal value = value;
     private readonly BigFloatContext _context = context;
 
@@ -966,7 +966,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 	 */
     public sealed class BigFloatContext
     {
-		public static readonly BigFloatContext Default = new(MathContext.Unlimited);
+		public static readonly BigFloatContext Default = new(MathContext.Default);
 
         //private static long serialVersionUID = -5787473786808803161L;
         public readonly BigFloat NegativeOno;

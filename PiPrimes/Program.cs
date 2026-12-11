@@ -4,6 +4,8 @@ internal partial class Program
 {
     static void Main(string[] args)
     {
+        //var data = Utils.ReadPrimes("primes-binary.dat");
+
         var roots = RiemannZetaZeros.FindRoots();
 
 

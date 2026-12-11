@@ -316,7 +316,7 @@ public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public readonly BigDecimal Abs(MathContext mathContext)
 		=> BigDecimalMath.Sqrt(AbsSquare(mathContext), mathContext);
 	public readonly BigDecimal Magnitude 
-		=> Abs(MathContext.Unlimited);
+		=> Abs(MathContext.Default);
     /**
 	 * Calculates the angle in radians (also known as argument) of this complex number.
 	 *
