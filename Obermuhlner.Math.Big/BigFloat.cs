@@ -1015,7 +1015,7 @@ public class BigFloat(BigDecimal value, BigFloat.BigFloatContext context) : ICom
 		 *
 		 * @return the {@link BigFloat} value with this context (rounded to the precision of this context)
 		 */
-        public BigFloat ValueOf(BigFloat value) => value.IsSpecial ? value : new BigFloat(value.value.Round(mathContext), this);//they are final
+        public BigFloat Of(BigFloat value) => value.IsSpecial ? value : new BigFloat(value.value.Round(mathContext), this);//they are final
 
         /**
 		 * Creates a {@link BigFloat} value with this context.
