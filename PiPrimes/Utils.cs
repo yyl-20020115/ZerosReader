@@ -1,27 +1,65 @@
 ﻿using Obermuhlner.Math.Big;
 using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace PiPrimes;
 
 public static class Utils
-{
+{    //计算圆周率的沃里斯乘积算法
+    //分子和分母分别计算
+    //最后彼此相除
+    //可以得到极高精度的计算结果
+    //Pi/2 = Sum(n!/(2n+1)!!,n>=0)
+    //Pi/2 = 0!/1! + 1!/3! + 2!/5!+...
+    public static BigDecimal GetInversePi(long n, int scale = 256)
+    {
+        var upper = new BigDecimal(n, scale);
+        var lower = new BigDecimal((n << 1) + 1, scale);
+        upper += lower;
+        for (--n; n >= 1; --n)
+        {
+            upper *= n;
+            upper += (lower *= ((n << 1) + 1));
+        }
+        return lower / (upper * 2);
+    }
+    public static BigDecimal GetPi(long n, int scale = 256)
+    {
+        var upper = new BigDecimal(n);
+        var lower = new BigDecimal((n << 1) + 1);
+        upper += lower;
+        for (--n; n >= 1; --n)
+        {
+            upper *= n;
+            upper += (lower *= ((n << 1) + 1));
+        }
+        return upper * 2 / lower;
+    }
+
     public static bool IsPrime(long number)
     {
         if (number <= 1) return false;
         if (number <= 3) return true;
         if (number % 2 == 0 || number % 3 == 0) return false;
-        var alt_isprime = true;
         for (long i = 5; i * i <= number; i += 6)
         {
             if (number % i == 0 || number % (i + 2) == 0)
-            {
-                alt_isprime = false;
-                break;
-            }
+                return false;
         }
-
-        return alt_isprime;
+        return true;
+    }
+    public static bool IsPrime(BigInteger n)
+    {
+        if (n <= 1) return false;
+        if (n <= 3) return true;
+        if (n.IsEven || n % 3 == 0) return false;
+        for (BigInteger i = 5; i * i <= n; i += 6)
+        {
+            if (n % i == 0 || n % (i + 2) == 0)
+                return false;
+        }
+        return true;
     }
     public static void BuildPrimesFile(string filePath, long max = int.MaxValue)
     {
@@ -48,14 +86,12 @@ public static class Utils
     public static List<int> ReadPrimes(string filePath)
     {
         var numbers = new List<int>();
-
         using var stream = File.OpenRead(filePath);
 
         if (stream.Length % sizeof(int) != 0)
             throw new InvalidDataException("File size is not a multiple of 4 bytes.");
 
         using var reader = new BinaryReader(stream);
-
         while (stream.Position < stream.Length)
         {
             var value = reader.ReadInt32(); // Reads a 4-byte little-endian signed integer.
@@ -67,7 +103,7 @@ public static class Utils
         @"^\s*m\s*=\s*(?<m>[+-]?\d+)\s*,\s*k\s*=\s*(?<k>[+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    public static List<(int m,BigDecimal value)> Read(string filePath)
+    public static List<(int m, BigDecimal value)> Read(string filePath)
     {
         var records = new List<(int, BigDecimal)>();
         foreach (var rawLine in File.ReadLines(filePath))
@@ -87,75 +123,6 @@ public static class Utils
         }
 
         return records;
-    }
-    static List<double> LoadKs(string filePath, List<double> ks)
-    {
-        // Captures k in z(m) = (0.5+kj), z(m) = (0.5-kj),
-        // or z(m) = (0.5+14.134j).
-        var pattern = new Regex(
-            @"^\s*z\s*\(\s*\w+\s*\)\s*=\s*\(\s*0\.5\s*" +
-            @"([+-]?\s*(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*j\s*\)\s*$",
-            RegexOptions.IgnoreCase);
-
-        foreach (var line in File.ReadLines(filePath))
-        {
-            var match = pattern.Match(line);
-
-            if (!match.Success)
-            {
-                if (line.TrimStart().StartsWith("z(", StringComparison.OrdinalIgnoreCase))
-                    throw new FormatException($"Invalid format: {line}");
-
-                continue;
-            }
-
-            // Remove whitespace before parsing.
-            var kText = Regex.Replace(match.Groups[1].Value, @"\s+", "");
-
-            if (!double.TryParse(
-                    kText,
-                    NumberStyles.Float,
-                    CultureInfo.InvariantCulture,
-                    out double k))
-            {
-                throw new FormatException($"Invalid k value in line: {line}");
-            }
-
-            ks.Add(k);
-        }
-        return ks;
-    }
-    static List<double> LoadRHZKs(string filePath, List<double> ks)
-    {
-        var pattern = new Regex("^\\s*m\\s*=\\s*(\\d+)\\s*,\\s*k\\s*=\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*$", RegexOptions.IgnoreCase);
-
-        foreach (var line in File.ReadLines(filePath))
-        {
-            var match = pattern.Match(line);
-
-            if (!match.Success)
-            {
-                if (line.TrimStart().StartsWith("z(", StringComparison.OrdinalIgnoreCase))
-                    throw new FormatException($"Invalid format: {line}");
-
-                continue;
-            }
-
-            // Remove whitespace before parsing.
-            var kText = Regex.Replace(match.Groups[2].Value, @"\s+", "");
-
-            if (!double.TryParse(
-                    kText,
-                    NumberStyles.Float,
-                    CultureInfo.InvariantCulture,
-                    out double k))
-            {
-                throw new FormatException($"Invalid k value in line: {line}");
-            }
-
-            ks.Add(k);
-        }
-        return ks;
     }
 
     public static readonly double[] DefaultRiemannZetaZeros = [

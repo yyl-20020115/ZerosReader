@@ -5,43 +5,6 @@ namespace PiPrimes;
 
 internal partial class Program
 {
-
-    //计算圆周率的沃里斯乘积算法
-    //分子和分母分别计算
-    //最后彼此相除
-    //可以得到极高精度的计算结果
-    //Pi/2 = Sum(n!/(2n+1)!!,n>=0)
-    //Pi/2 = 0!/1! + 1!/3! + 2!/5!+...
-    static double GetInversePi(long n, int scale = 256)
-    {
-        var upper = new BigDecimal(n, scale);
-        var lower = new BigDecimal((n << 1) + 1, scale);
-        upper += lower;
-        for (--n; n >= 1; --n)
-        {
-            upper *= n;
-            upper += (lower *= ((n << 1) + 1));
-        }
-        upper *= 2;
-        lower = lower.Divide(upper);
-        return double.TryParse(lower.ToString(), out var v) ? v : double.NaN;
-    }
-    static double GetPi(long n, int scale = 256)
-    {
-        var upper = new BigDecimal(n);
-        var lower = new BigDecimal((n << 1) + 1);
-        upper += lower;
-        for (--n; n >= 1; --n)
-        {
-            upper *= n;
-            upper += (lower *= ((n << 1) + 1));
-        }
-        upper *= 2;
-
-        upper = upper.Divide(lower);
-
-        return double.TryParse(upper.ToString(), out var v) ? v : Math.PI;
-    }
     static void Main(string[] args)
     {
         var roots = RiemannZetaZeros.FindRoots();
