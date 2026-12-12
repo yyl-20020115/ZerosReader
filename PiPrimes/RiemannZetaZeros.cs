@@ -5,7 +5,6 @@ namespace PiPrimes;
 
 public static class RiemannZetaZeros
 {
-    static readonly BigDecimal LogPi = BigDecimal.Pi.Log(MathContext.Default);
     static readonly BigComplex Pi = new(BigDecimal.Pi);
     static readonly BigComplex NearOne = new(0.99999999999980993);
 
@@ -100,7 +99,7 @@ public static class RiemannZetaZeros
                 || right - left < eps)
                 return middle;
 
-            if ((leftValue * middleValue).IsNegative)
+            if (leftValue.Sign * middleValue.Sign < 0)
             {
                 right = middle;
             }
@@ -136,7 +135,7 @@ public static class RiemannZetaZeros
     static BigComplex LogGamma(BigComplex z, MathContext mathContext)
     {
         // Lanczos 近似系数
-        if (z.Real < BigDecimal.OneHalf)
+        if ((double)z.Real < 0.5)
             return Pi - (Pi * z).Sin(mathContext).Log(mathContext)
                 - LogGamma(BigComplex.One - z, mathContext);
 
@@ -147,8 +146,10 @@ public static class RiemannZetaZeros
             x += Coefficients[i] / (z + i + BigComplex.One);
 
         var t = z + Coefficients.Length - BigDecimal.OneHalf;
-        return BigDecimal.OneHalf * BigDecimal._2Pi.Log(mathContext)
-                + (z + BigDecimal.OneHalf) * t.Log(mathContext)
+        return BigDecimal.OneHalf
+                * BigDecimal._2Pi.Log(mathContext)
+                + (z + BigDecimal.OneHalf)
+                * t.Log(mathContext)
                 - t + x.Log(mathContext)
                 ;
     }
@@ -157,14 +158,17 @@ public static class RiemannZetaZeros
     {
         var s = (BigDecimal.OneQuarter, BigDecimal.OneHalf * t);
         var lg = LogGamma(s, mathContext);
-        return lg.Imaginary - BigDecimal.OneHalf * t * LogPi;
+        return lg.Imaginary
+            - BigDecimal.OneHalf * t * BigDecimal.Pi.Log(mathContext);
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
     static BigComplex ZetaCriticalLineByEta(
-        int terms, BigDecimal t,
-        BigDecimal eps, MathContext mathContext)
+        int terms,
+        BigDecimal t,
+        BigDecimal eps,
+        MathContext mathContext)
     {
         BigComplex s = (BigDecimal.OneHalf, t);
         // η(s) = Σ (-1)^(n+1) n^(-s)
@@ -172,7 +176,10 @@ public static class RiemannZetaZeros
         var eta = BigComplex.Zero;
         for (int n = 1; n <= terms; n++)
         {
-            var sign = (n & 1) != 0 ? BigComplex.One : BigComplex.MinusOne;
+            var sign = (n & 1) != 0
+                ? BigComplex.One
+                : BigComplex.MinusOne
+                ;
             var npow = ((BigComplex)n).Pow(-s, mathContext);
             eta += npow * sign;
         }
