@@ -6,8 +6,8 @@ namespace PiPrimes;
 public static class RiemannZetaZeros
 {
     static readonly BigDecimal LogPi = BigDecimal.Pi.Log(MathContext.Default);
-    static readonly BigComplex Pi = new(BigDecimal.Pi, BigDecimal.Zero);
-    static readonly BigComplex NearOne = BigComplex.AsReal(0.99999999999980993);
+    static readonly BigComplex Pi = new(BigDecimal.Pi);
+    static readonly BigComplex NearOne = new(0.99999999999980993);
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
     public static IList<BigDecimal> FindRoots(
