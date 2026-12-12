@@ -20,7 +20,7 @@ public static class RiemannZetaZeros
         ConcurrentBag<BigDecimal> roots = [];
         var sc = threads < 0 ? Environment.ProcessorCount : threads;
         sc = sc == 0 ? 1 : sc;
-        var segments = new List<(double start, double end)>();
+        var segments = new List<(BigDecimal start, BigDecimal end)>();
         var full = end - start;
         var seg = full / sc;
         var step = seg / terms; // Fixed step size
@@ -34,7 +34,7 @@ public static class RiemannZetaZeros
         if (segments.Count == 1)
         {
             Process(segments[0]);
-        } 
+        }
         else
         {
             segments.AsParallel().ForAll(segment =>
@@ -44,24 +44,21 @@ public static class RiemannZetaZeros
 
         return [.. roots];
 
-        void Process((double start, double end) segment)
-
+        void Process((BigDecimal start, BigDecimal end) segment)
         {
-            var lastT = double.NaN;
-            var lastZ = double.NaN;
-            for (var thisT = segment.start; thisT <= segment.end; thisT += step)
+            var first = true;
+            var lastT = BigDecimal.Zero;
+            var lastZ = BigDecimal.Zero;
+            for (BigDecimal thisT = segment.start; thisT <= segment.end; thisT += step)
             {
                 var thisZ = HardyZ(terms, thisT, eps, mathContext);
-                if (double.IsNaN(lastZ))
+                if (first)
                 {
-                    //skip this iteration
-                }
-                else if (lastZ == 0.0)
-                {
+                    first = false;
                     if (roots.IsEmpty || !IsAnyRootNear([.. roots], lastT, eps))
                         roots.Add(lastT);
                 }
-                else if (lastZ * thisZ < 0.0) //Sign Changed
+                else if (lastZ.Sign * thisZ.Sign < 0) //Sign Changed
                 {
                     var root = BisectRoot(
                         terms, lastT, thisT, eps, eps / 10.0, mathContext,
