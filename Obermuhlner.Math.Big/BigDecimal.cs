@@ -48,15 +48,11 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public readonly int Scale => _scale;
 
     /// <summary>The precision (number of digits in the unscaled value) of this BigDecimal.</summary>
-    public int Precision
-    {
-        get
-        {
-            if (_precision < 0)
-                _precision = ComputePrecision(_unscaledValue);
-            return _precision;
-        }
-    }
+    public int Precision => 
+        _precision < 0 
+        ? _precision = ComputePrecision(_unscaledValue) 
+        : _precision
+        ;
 
     /// <summary>Creates a BigDecimal from an unscaled value and a scale.</summary>
     public BigDecimal(BigInteger unscaledValue, int scale)
