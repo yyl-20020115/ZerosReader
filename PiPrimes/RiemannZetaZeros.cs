@@ -18,16 +18,16 @@ public static class RiemannZetaZeros
     {
         mathContext ??= MathContext.Default;
         ConcurrentBag<BigDecimal> roots = [];
-        var sc = threads < 0 ? Environment.ProcessorCount : threads;
-        sc = sc == 0 ? 1 : sc;
+        threads = threads <= 0 ? Environment.ProcessorCount : threads == 0 ? 1 : threads;
+
         var segments = new List<(BigDecimal start, BigDecimal end)>();
         var full = end - start;
-        var seg = full / sc;
+        var seg = full / threads;
         var step = seg / terms; // Fixed step size
-        for (int i = 0; i < sc; i++)
+        for (int i = 0; i < threads; i++)
         {
             var seg_start = start + i * seg;
-            var seg_end = (i == sc - 1) ? end : seg_start + seg;
+            var seg_end = (i == threads - 1) ? end : seg_start + seg;
             segments.Add((seg_start, seg_end));
         }
 
@@ -46,15 +46,18 @@ public static class RiemannZetaZeros
 
         void Process((BigDecimal start, BigDecimal end) segment)
         {
-            var first = true;
+            var count = 0;
             var lastT = BigDecimal.Zero;
             var lastZ = BigDecimal.Zero;
             for (BigDecimal thisT = segment.start; thisT <= segment.end; thisT += step)
             {
                 var thisZ = HardyZ(terms, thisT, eps, mathContext);
-                if (first)
+                if (count == 0)
                 {
-                    first = false;
+                    //skip the first point
+                }
+                if (count > 0 && lastT.IsZero)
+                {
                     if (roots.IsEmpty || !IsAnyRootNear([.. roots], lastT, eps))
                         roots.Add(lastT);
                 }
@@ -62,13 +65,14 @@ public static class RiemannZetaZeros
                 {
                     var root = BisectRoot(
                         terms, lastT, thisT, eps, eps / 10.0, mathContext,
-                        sc * 100);
+                        threads * 100);
                     if (roots.IsEmpty || !IsAnyRootNear([.. roots], root, eps))
                         roots.Add(root);
                 }
 
                 lastT = thisT;
                 lastZ = thisZ;
+                count++;
             }
         }
     }
