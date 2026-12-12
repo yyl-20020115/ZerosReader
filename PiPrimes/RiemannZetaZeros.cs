@@ -11,11 +11,14 @@ public static class RiemannZetaZeros
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
     public static IList<BigDecimal> FindRoots(
-        int terms = 10000, double start = 0.0, double end = 50, double eps = 1e-14, MathContext? mathContext = null)
+        int terms = 10000, double start = 0.0,
+        double end = 50, double eps = 1e-14,
+        int threads = -1,
+        MathContext? mathContext = null)
     {
         mathContext ??= MathContext.Default;
         ConcurrentBag<BigDecimal> roots = [];
-        var sc = Environment.ProcessorCount;
+        var sc = threads < 0 ? Environment.ProcessorCount : threads;
         sc = sc == 0 ? 1 : sc;
         var segments = new List<(double start, double end)>();
         var full = end - start;
@@ -27,7 +30,22 @@ public static class RiemannZetaZeros
             var seg_end = (i == sc - 1) ? end : seg_start + seg;
             segments.Add((seg_start, seg_end));
         }
-        segments.AsParallel().ForAll(segment =>
+
+        if (segments.Count == 1)
+        {
+            Process(segments[0]);
+        } 
+        else
+        {
+            segments.AsParallel().ForAll(segment =>
+                Process(segment)
+            );
+        }
+
+        return [.. roots];
+
+        void Process((double start, double end) segment)
+
         {
             var lastT = double.NaN;
             var lastZ = double.NaN;
@@ -56,9 +74,6 @@ public static class RiemannZetaZeros
                 lastZ = thisZ;
             }
         }
-        );
-
-        return [.. roots];
     }
 
     static bool IsAnyRootNear(BigDecimal[] roots, BigDecimal candidate, BigDecimal eps)
