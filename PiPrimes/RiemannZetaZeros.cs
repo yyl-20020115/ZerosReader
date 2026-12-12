@@ -46,7 +46,7 @@ public static class RiemannZetaZeros
                 else if (lastZ * thisZ < 0.0) //Sign Changed
                 {
                     var root = BisectRoot(
-                        terms, lastT, thisT, eps, mathContext,
+                        terms, lastT, thisT, eps, eps / 10.0, mathContext,
                         sc * 100);
                     if (roots.IsEmpty || !IsAnyRootNear([.. roots], root, eps))
                         roots.Add(root);
@@ -69,18 +69,18 @@ public static class RiemannZetaZeros
         BigDecimal left,
         BigDecimal right,
         BigDecimal eps,
+        BigDecimal abseps,
         MathContext mathContext,
         int maxIterations)
     {
         var leftValue = HardyZ(terms, left, eps, mathContext);
-        var absTolerance = eps / 10.0;
 
         for (int i = 0; i < maxIterations; i++)
         {
             var middle = BigDecimal.OneHalf * (left + right);
             var middleValue = HardyZ(terms, middle, eps, mathContext);
 
-            if (middleValue.Abs() < absTolerance
+            if (middleValue.Abs() < abseps
                 || right - left < eps)
                 return middle;
 
