@@ -32,6 +32,7 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public static readonly BigDecimal Three = new(3);
     public static readonly BigDecimal MinusOne = new(-1);
     public static readonly BigDecimal OneHalf = new(0.5);
+    public static readonly BigDecimal OneQuarter = new(0.25);
     public static readonly BigDecimal OneHundredEighty = new(180);
     public static readonly BigDecimal DoubleMaxValue = new(double.MaxValue);
     public static readonly BigDecimal RoughlyTwoPi = new BigDecimal("3.141592653589793") * 2;
@@ -280,6 +281,9 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
 
     /// <summary>Returns the signum function of this BigDecimal.</summary>
     public readonly int Sign => _unscaledValue.Sign;
+    public readonly bool IsPositive => this.Sign > 0;
+    public readonly bool IsNegative => this.Sign < 0;
+    public readonly bool IsZero => this._unscaledValue.IsZero;
 
     /// <summary>Compares this BigDecimal numerically with another.</summary>
     public readonly int CompareTo(BigDecimal other)

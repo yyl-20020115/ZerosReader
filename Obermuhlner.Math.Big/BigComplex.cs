@@ -25,6 +25,7 @@ public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
 	 * Real 1 represented as complex number.
 	 */
     public static readonly BigComplex One = new(BigDecimal.One, BigDecimal.Zero);
+    public static readonly BigComplex MinusOne = new(BigDecimal.MinusOne, BigDecimal.Zero);
     public static readonly BigComplex OneHalf = new(BigDecimal.OneHalf, BigDecimal.Zero);
     public static readonly BigComplex Two = new(BigDecimal.Two, BigDecimal.Zero);
 
@@ -525,9 +526,9 @@ public readonly struct BigComplex(BigDecimal real, BigDecimal imaginary)
     public static implicit operator BigComplex(BigRational value) => new(value);
     public static implicit operator BigComplex(BigFloat value) => new(value);
 
-    public static implicit operator BigComplex((double real, double imaginary) t)
+    public static implicit operator BigComplex((BigDecimal real, BigDecimal imaginary) t)
         => new(t.real, t.imaginary);
 
-	public static explicit operator BigDecimal(BigComplex value) => value.Real;
+    public static explicit operator BigDecimal(BigComplex value) => value.Real;
 
 }

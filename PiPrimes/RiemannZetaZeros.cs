@@ -11,7 +11,7 @@ public static class RiemannZetaZeros
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
     public static IList<BigDecimal> FindRoots(
-        int terms = 10000, double start = 0.0, double end = 50, MathContext? mathContext = null)
+        int terms = 10000, double start = 0.0, double end = 50, double eps = 1e-14, MathContext? mathContext = null)
     {
         mathContext ??= MathContext.Default;
         ConcurrentBag<BigDecimal> roots = [];
@@ -20,7 +20,7 @@ public static class RiemannZetaZeros
         var segments = new List<(double start, double end)>();
         var full = end - start;
         var seg = full / sc;
-        var step = seg/terms; // Fixed step size
+        var step = seg / terms; // Fixed step size
         for (int i = 0; i < sc; i++)
         {
             var seg_start = start + i * seg;
@@ -33,20 +33,22 @@ public static class RiemannZetaZeros
             var lastZ = double.NaN;
             for (var thisT = segment.start; thisT <= segment.end; thisT += step)
             {
-                var thisZ = HardyZ(terms, thisT, mathContext);
+                var thisZ = HardyZ(terms, thisT, eps, mathContext);
                 if (double.IsNaN(lastZ))
                 {
                     //skip this iteration
                 }
                 else if (lastZ == 0.0)
                 {
-                    if (roots.IsEmpty || !IsAnyRootNear(roots.ToArray(), lastT))
+                    if (roots.IsEmpty || !IsAnyRootNear([.. roots], lastT, eps))
                         roots.Add(lastT);
                 }
                 else if (lastZ * thisZ < 0.0) //Sign Changed
                 {
-                    var root = BisectRoot(terms, lastT, thisT, mathContext);
-                    if (roots.IsEmpty || !IsAnyRootNear(roots.ToArray(), root))
+                    var root = BisectRoot(
+                        terms, lastT, thisT, eps, mathContext,
+                        sc * 100);
+                    if (roots.IsEmpty || !IsAnyRootNear([.. roots], root, eps))
                         roots.Add(root);
                 }
 
@@ -59,30 +61,30 @@ public static class RiemannZetaZeros
         return [.. roots];
     }
 
-    static bool IsAnyRootNear(IList<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8) 
+    static bool IsAnyRootNear(BigDecimal[] roots, BigDecimal candidate, BigDecimal eps)
         => roots.Any(r => (r - candidate).Abs() < eps);
 
-    static double BisectRoot(
+    static BigDecimal BisectRoot(
         int terms,
-        double left,
-        double right,
+        BigDecimal left,
+        BigDecimal right,
+        BigDecimal eps,
         MathContext mathContext,
-        double tolerance = 1e-12,
-        int maxIterations = 100)
+        int maxIterations)
     {
-        var leftValue = HardyZ(terms, left, mathContext);
-        var absTolerance = tolerance / 10.0;
+        var leftValue = HardyZ(terms, left, eps, mathContext);
+        var absTolerance = eps / 10.0;
 
         for (int i = 0; i < maxIterations; i++)
         {
-            var middle = (left + right) / 2.0;
-            var middleValue = HardyZ(terms, middle, mathContext);
+            var middle = BigDecimal.OneHalf * (left + right);
+            var middleValue = HardyZ(terms, middle, eps, mathContext);
 
-            if (Math.Abs(middleValue) < absTolerance
-                || right - left < tolerance)
+            if (middleValue.Abs() < absTolerance
+                || right - left < eps)
                 return middle;
 
-            if (leftValue * middleValue < 0.0)
+            if ((leftValue * middleValue).IsNegative)
             {
                 right = middle;
             }
@@ -92,14 +94,14 @@ public static class RiemannZetaZeros
             }
         }
 
-        return (left + right) / 2.0;
+        return BigDecimal.OneHalf * (left + right);
     }
 
     // 临界线上的 Riemann-Siegel Z 函数。
-    static BigDecimal HardyZ(int terms, BigDecimal t, MathContext mathContext)
+    static BigDecimal HardyZ(int terms, BigDecimal t, BigDecimal eps, MathContext mathContext)
     {
         var theta = Theta(t, mathContext);
-        var zeta = ZetaCriticalLineByEta(terms, t, mathContext);
+        var zeta = ZetaCriticalLineByEta(terms, t, eps, mathContext);
 
         return (BigDecimal)((~theta).Exp(mathContext) * zeta);
     }
@@ -118,47 +120,45 @@ public static class RiemannZetaZeros
     static BigComplex LogGamma(BigComplex z, MathContext mathContext)
     {
         // Lanczos 近似系数
-        if (z.Real < 0.5)
-        {
+        if (z.Real < BigDecimal.OneHalf)
             return Pi - (Pi * z).Sin(mathContext).Log(mathContext)
                 - LogGamma(BigComplex.One - z, mathContext);
-        }
 
-        z -= 1.0;
+        z -= BigComplex.One;
         var x = NearOne;
 
         for (int i = 0; i < Coefficients.Length; i++)
-            x += Coefficients[i] / (z + i + 1);
+            x += Coefficients[i] / (z + i + BigComplex.One);
 
-        var t = z + Coefficients.Length - 0.5;
-        return 0.5 * BigDecimal._2Pi.Log(mathContext)
-                + (z + 0.5) * t.Log(mathContext)
+        var t = z + Coefficients.Length - BigDecimal.OneHalf;
+        return BigDecimal.OneHalf * BigDecimal._2Pi.Log(mathContext)
+                + (z + BigDecimal.OneHalf) * t.Log(mathContext)
                 - t + x.Log(mathContext)
                 ;
     }
     // θ(t) = arg(Γ(1/4 + it/2)) - t/2*(log(π))
     static BigDecimal Theta(BigDecimal t, MathContext mathContext)
     {
-        var s = (0.25, t / 2.0);
+        var s = (BigDecimal.OneQuarter, BigDecimal.OneHalf * t);
         var lg = LogGamma(s, mathContext);
-        return lg.Imaginary - 0.5 * t * LogPi;
+        return lg.Imaginary - BigDecimal.OneHalf * t * LogPi;
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
     static BigComplex ZetaCriticalLineByEta(
         int terms, BigDecimal t,
-        MathContext mathContext, double eps = 1e-14)
+        BigDecimal eps, MathContext mathContext)
     {
-        BigComplex s = (0.5, t);
+        BigComplex s = (BigDecimal.OneHalf, t);
         // η(s) = Σ (-1)^(n+1) n^(-s)
         // ζ(s) = η(s)/(1 - 2^(1-s))
         var eta = BigComplex.Zero;
         for (int n = 1; n <= terms; n++)
         {
-            var sign = (n & 1) == 1 ? 1.0 : -1.0;
+            var sign = (n & 1) != 0 ? BigComplex.One : BigComplex.MinusOne;
             var npow = ((BigComplex)n).Pow(-s, mathContext);
-            eta += npow* sign;
+            eta += npow * sign;
         }
         var denominator =
             BigComplex.One - BigComplex.Two.Pow(

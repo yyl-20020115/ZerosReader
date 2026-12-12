@@ -7,7 +7,7 @@ internal partial class Program
     static void Main(string[] args)
     {
         //var data = Utils.ReadPrimes("primes-binary.dat");
-        var roots = RiemannZetaZeros.FindRoots(10000,14,15,MathContext.Create(74,RoundingMode.HalfEven));
+        var roots = RiemannZetaZeros.FindRoots(10000,14,15,1e-14,MathContext.Create(74,RoundingMode.HalfEven));
         var zeros = Utils.ReadRiemannZetaZeroImaginaryParts("zeta_zeros.txt");
 
         using var writer = new StreamWriter("compares.txt", false); 
