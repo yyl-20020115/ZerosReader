@@ -36,9 +36,7 @@ public static class RiemannZetaZeros
         }
         else
         {
-            segments.AsParallel().ForAll(segment =>
-                Process(segment)
-            );
+            segments.AsParallel().ForAll(segment => Process(segment));
         }
 
         return [.. roots];
