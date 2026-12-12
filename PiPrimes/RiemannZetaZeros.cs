@@ -59,15 +59,8 @@ public static class RiemannZetaZeros
         return [.. roots];
     }
 
-    static bool IsAnyRootNear(IList<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8)
-    {
-        foreach (var root in roots)
-        {
-            if ((root - candidate).Abs() < eps)
-                return true;
-        }
-        return false;
-    }
+    static bool IsAnyRootNear(IList<BigDecimal> roots, BigDecimal candidate, double eps = 1e-8) 
+        => roots.Any(r => (r - candidate).Abs() < eps);
 
     static double BisectRoot(
         int terms,
@@ -108,8 +101,7 @@ public static class RiemannZetaZeros
         var theta = Theta(t, mathContext);
         var zeta = ZetaCriticalLineByEta(terms, t, mathContext);
 
-        return (BigComplex.AsImaginary(theta)
-            .Exp(MathContext.Default) * zeta).Real;
+        return (BigDecimal)((~theta).Exp(mathContext) * zeta);
     }
     static readonly BigDecimal[] Coefficients =
     [
@@ -128,8 +120,7 @@ public static class RiemannZetaZeros
         // Lanczos 近似系数
         if (z.Real < 0.5)
         {
-            return Pi
-                - (Pi * z).Sin(mathContext).Log(mathContext)
+            return Pi - (Pi * z).Sin(mathContext).Log(mathContext)
                 - LogGamma(BigComplex.One - z, mathContext);
         }
 
@@ -137,10 +128,10 @@ public static class RiemannZetaZeros
         var x = NearOne;
 
         for (int i = 0; i < Coefficients.Length; i++)
-            x += BigComplex.AsReal(Coefficients[i]) / (z + i + 1);
+            x += Coefficients[i] / (z + i + 1);
 
         var t = z + Coefficients.Length - 0.5;
-        return BigComplex.AsReal(0.5 * BigDecimal._2Pi.Log(mathContext))
+        return 0.5 * BigDecimal._2Pi.Log(mathContext)
                 + (z + 0.5) * t.Log(mathContext)
                 - t + x.Log(mathContext)
                 ;
@@ -148,31 +139,31 @@ public static class RiemannZetaZeros
     // θ(t) = arg(Γ(1/4 + it/2)) - t/2*(log(π))
     static BigDecimal Theta(BigDecimal t, MathContext mathContext)
     {
-        var s = BigComplex.Of(BigDecimal.Of(0.25), t / 2.0);
-        var logGamma = LogGamma(s, mathContext);
-        return logGamma.Imaginary - 0.5 * t * LogPi;
+        var s = (0.25, t / 2.0);
+        var lg = LogGamma(s, mathContext);
+        return lg.Imaginary - 0.5 * t * LogPi;
     }
 
     // ζ(1/2 + it)，使用反函数方程和 Dirichlet 求和。
     // 对较小的 t 效果较好。
     static BigComplex ZetaCriticalLineByEta(
-        int terms, BigDecimal t, MathContext mathContext, double eps = 1e-14)
+        int terms, BigDecimal t,
+        MathContext mathContext, double eps = 1e-14)
     {
-        var s = new BigComplex(0.5, t);
+        BigComplex s = (0.5, t);
         // η(s) = Σ (-1)^(n+1) n^(-s)
         // ζ(s) = η(s)/(1 - 2^(1-s))
         var eta = BigComplex.Zero;
-
         for (int n = 1; n <= terms; n++)
         {
             var sign = (n & 1) == 1 ? 1.0 : -1.0;
-            var npow = BigComplex.AsReal(n).Pow(-s, mathContext);
-            eta += BigComplex.AsReal(sign) * npow;
+            var npow = ((BigComplex)n).Pow(-s, mathContext);
+            eta += npow* sign;
         }
-
         var denominator =
-            BigComplex.One - BigComplex.Two.Pow(BigComplex.One - s, mathContext);
-
+            BigComplex.One - BigComplex.Two.Pow(
+                BigComplex.One - s, mathContext)
+            ;
         return denominator.Abs(mathContext) < eps
             ? BigComplex.Zero
             : eta / denominator

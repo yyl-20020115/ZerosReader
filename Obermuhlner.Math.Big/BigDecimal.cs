@@ -968,4 +968,6 @@ public struct BigDecimal : IComparable<BigDecimal>, IEquatable<BigDecimal>
     public static implicit operator BigDecimal(double value) => new(value);
     public static implicit operator BigDecimal(decimal value) => new(value);
 
+    public static BigComplex operator ~(BigDecimal value) => BigComplex.AsImaginary(value);
+
 }
