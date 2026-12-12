@@ -11,7 +11,7 @@ public static class RiemannZetaZeros
 
     // 在 0 到 T 之间以固定步长扫描，并使用二分法精化零点。
     public static IList<BigDecimal> FindRoots(
-        int terms = 1000, double start = 0.0, double end = 50, double step = 0.005, MathContext? mathContext = null)
+        int terms = 10000, double start = 0.0, double end = 50, MathContext? mathContext = null)
     {
         mathContext ??= MathContext.Default;
         ConcurrentBag<BigDecimal> roots = [];
@@ -20,7 +20,7 @@ public static class RiemannZetaZeros
         var segments = new List<(double start, double end)>();
         var full = end - start;
         var seg = full / sc;
-        step = step > seg / 2 ? seg / 2 : step;
+        var step = seg/terms; // Fixed step size
         for (int i = 0; i < sc; i++)
         {
             var seg_start = start + i * seg;

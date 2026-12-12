@@ -1,14 +1,16 @@
-﻿namespace PiPrimes;
+﻿using Obermuhlner.Math.Big;
+
+namespace PiPrimes;
 
 internal partial class Program
 {
     static void Main(string[] args)
     {
         //var data = Utils.ReadPrimes("primes-binary.dat");
-        //var roots = RiemannZetaZeros.FindRoots(10000,14,15,0.0005);
+        var roots = RiemannZetaZeros.FindRoots(10000,14,15,MathContext.Create(74,RoundingMode.HalfEven));
         var zeros = Utils.ReadRiemannZetaZeroImaginaryParts("zeta_zeros.txt");
 
-        using var writer = new StreamWriter("compares.txt", false);
+        using var writer = new StreamWriter("compares.txt", false); 
         //真值平方根大，计算出来的小
         //真值的1/Pi小，计算出来的大
         double sqrt2 = Math.Sqrt(2.0);
