@@ -53,7 +53,7 @@ public static class RiemannZetaZeros
                 {
                     //skip the first point
                 }
-                if (count > 0 && lastT.IsZero)
+                else if (count > 0 && lastT.IsZero)
                 {
                     if (roots.IsEmpty || !IsAnyRootNear([.. roots], lastT, eps))
                         roots.Add(lastT);
