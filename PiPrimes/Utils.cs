@@ -12,10 +12,10 @@ public static class Utils
     //可以得到极高精度的计算结果
     //Pi/2 = Sum(n!/(2n+1)!!,n>=0)
     //Pi/2 = 0!/1! + 1!/3! + 2!/5!+...
-    public static BigDecimal GetInversePi(long n, int scale = 256)
+    public static BigDecimal GetInversePi(long n)
     {
-        var upper = new BigDecimal(n, scale);
-        var lower = new BigDecimal((n << 1) + 1, scale);
+        var upper = new BigDecimal(n);
+        var lower = new BigDecimal((n << 1) + 1);
         upper += lower;
         for (--n; n >= 1; --n)
         {
@@ -24,7 +24,7 @@ public static class Utils
         }
         return lower / (upper * 2);
     }
-    public static BigDecimal GetPi(long n, int scale = 256)
+    public static BigDecimal GetPi(long n)
     {
         var upper = new BigDecimal(n);
         var lower = new BigDecimal((n << 1) + 1);
@@ -89,7 +89,7 @@ public static class Utils
         using var stream = File.OpenRead(filePath);
 
         if (stream.Length % sizeof(int) != 0)
-            throw new InvalidDataException("File size is not a multiple of 4 bytes.");
+            throw new InvalidDataException($"File size is not a multiple of {sizeof(int)} bytes.");
 
         using var reader = new BinaryReader(stream);
         while (stream.Position < stream.Length)

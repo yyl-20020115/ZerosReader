@@ -1,0 +1,28 @@
+# ============================================================
+# PiPrimes (C# 项目) 本地忽略规则
+# Rust 移植版在同级独立目录 PiPrimes-Rust/,禁止 Rust 文件混入此处
+# ============================================================
+
+# --- Rust 项目文件(若误建在本目录,一律忽略)---
+Cargo.toml
+Cargo.lock
+target/
+src/
+tests/
+*.rs
+
+# --- C# 构建产物 ---
+bin/
+obj/
+.vs/
+
+# --- 备份与临时文件 ---
+*.bak
+*.user
+*.suo
+
+# --- WorkBuddy 工作数据 ---
+.workbuddy/
+
+# 注意:zeta_zeros.txt / zetazeros.txt / rhz.txt / compares.txt
+# 是 C# 项目需要的数据文件,保持跟踪,不要忽略。
